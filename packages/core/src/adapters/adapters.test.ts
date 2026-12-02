@@ -172,13 +172,20 @@ describe("adapters::request", () => {
   it("should not call the task again after cancel", async () => {
     const { task } = installUni("request");
     const source = UnCancelToken.source();
-    requestAdapter({ url: "https://a.example", cancelToken: source.token });
+    const promise = requestAdapter({
+      url: "https://a.example",
+      cancelToken: source.token,
+    });
 
     source.cancel();
     // 第二次取消不应再调用 abort
     const abort = vi.spyOn(task, "abort");
     source.cancel();
     expect(abort).not.toHaveBeenCalled();
+
+    // 接住取消产生的 reject，否则会被当成未处理错误
+    const error = await promise.catch((reason) => reason);
+    expect(error.code).toBe(UnError.ERR_CANCELED);
   });
 
   it("should detach the signal listener on completion", async () => {
