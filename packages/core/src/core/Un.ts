@@ -1,5 +1,6 @@
 import type { UnConfig, UnData, UnResponse } from "../types";
 import { buildFullPath, buildUrl, mergeConfig } from "../utils";
+import { assertRequestUrl } from "./assertRequestUrl";
 import { getCauseStackIndex } from "./causeStack";
 import { dispatchRequest } from "./dispatchRequest";
 import {
@@ -9,14 +10,14 @@ import {
 } from "./UnInterceptorManager";
 
 /**
- * 请求核心类，类似 axios 的 Axios 类。
+ * 请求核心类，对应 axios 的 Axios 类。
  *
- * 持有实例默认配置和请求/响应拦截器，所有别名方法（get/post/download 等）
- * 最终都会走到 `_request`：合并配置 → 穿过请求拦截器 → dispatchRequest 发请求
- * → 穿过响应拦截器。
+ * 实例保存默认配置和请求、响应拦截器。所有别名方法（get、post、download 等）
+ * 最后都调用 `_request`：合并配置，通过请求拦截器，交给 dispatchRequest 发请求，
+ * 再通过响应拦截器。
  */
 export class Un<T = UnData, D = UnData> {
-  /** 实例默认配置，每次请求都会和传入的 config 合并 */
+  /** 实例默认配置。每次请求都和传入的 config 合并 */
   defaults: UnConfig<T, D>;
 
   interceptors: {
@@ -50,9 +51,9 @@ export class Un<T = UnData, D = UnData> {
 
     const mergedConfig = mergeConfig<any, any>(this.defaults, _config);
 
-    // 收集请求拦截器。unshift 让后注册的排在链前面，
-    // 所以请求拦截器按注册顺序的反方向执行
-    // runWhen 返回 false 的拦截器这次请求会被跳过
+    // 收集请求拦截器。unshift 让后注册的排在前面，
+    // 所以请求拦截器按注册的相反顺序执行。
+    // runWhen 返回 false 时，本次请求跳过该拦截器
     const requestInterceptorChain: (
       | UnInterceptorManagerHandlerFulfilled<UnConfig<T, D>>
       | UnInterceptorManagerHandlerRejected
@@ -74,7 +75,7 @@ export class Un<T = UnData, D = UnData> {
       );
     });
 
-    // 响应拦截器按注册顺序依次执行，直接 push 即可
+    // 响应拦截器按注册顺序执行，直接 push
     const responseInterceptorChain: (
       | UnInterceptorManagerHandlerFulfilled<UnResponse<T, D>>
       | UnInterceptorManagerHandlerRejected
@@ -87,7 +88,7 @@ export class Un<T = UnData, D = UnData> {
       );
     });
 
-    // 拦截器链里每一步的返回值类型都会变化，这里用 any 放宽
+    // 链中每一步的返回值类型都会变化，这里用 any 放宽
     let promise: any;
     let i = 0;
     let len = 0;
@@ -129,7 +130,7 @@ export class Un<T = UnData, D = UnData> {
       try {
         newConfig = onFulfilled(newConfig);
       } catch (error) {
-        // 同步拦截器抛错后，只有在配套的失败处理函数成功返回时才继续发请求
+        // 同步拦截器抛错后，只有配对的失败处理函数成功返回时才继续发请求
         // https://github.com/axios/axios/pull/11071
         if (typeof onRejected !== "function") {
           return Promise.reject(error);
@@ -167,8 +168,9 @@ export class Un<T = UnData, D = UnData> {
   }
 
   /**
-   * 发起请求。出错时把调用点的堆栈拼接到错误堆栈上，
-   * 方便定位是哪行业务代码发起的请求。
+   * 发起请求。
+   *
+   * 出错时把调用点的堆栈加到错误堆栈上，方便定位发起请求的业务代码。
    */
   async request<TT = T, DD = D, R = UnResponse<TT, DD>>(
     configOrUrl: string | UnConfig<TT, DD>,
@@ -185,7 +187,7 @@ export class Un<T = UnData, D = UnData> {
             ? Error.captureStackTrace(dummy)
             : // biome-ignore lint/suspicious/noAssignInExpressions: follow axios implementation
               (dummy = new Error());
-          // dummy.stack 某些环境下不是字符串，先判断类型再切片
+          // 部分环境下 dummy.stack 不是字符串，先判断类型再切片
           // https://github.com/axios/axios/pull/11109
           if (typeof dummy.stack === "string") {
             const firstNewlineIndex = dummy.stack.indexOf("\n");
@@ -203,13 +205,13 @@ export class Un<T = UnData, D = UnData> {
               firstNewlineIndex === -1
                 ? -1
                 : stack.indexOf("\n", firstNewlineIndex + 1);
-            // 拿掉堆栈里自己这两行，只保留调用点信息，避免堆栈越拼越长
+            // 去掉堆栈开头两行，只保留调用点，避免堆栈越来越长
             const stackWithoutTwoTopLines =
               secondNewlineIndex === -1
                 ? ""
                 : stack.slice(secondNewlineIndex + 1);
-            // UnError.from 可能已经把被包装错误的 stack 拼在末尾，
-            // 调用点堆栈要插在它前面，否则只读 stack 的监控会把根因当成调用位置
+            // UnError.from 可能已把被包装错误的 stack 加到末尾。
+            // 调用点堆栈要插在它前面，否则只读 stack 的监控会把根因当作调用位置
             const currentStack = String(error.stack);
             const causeIndex = getCauseStackIndex(error, currentStack);
             const stackHead =
@@ -223,7 +225,7 @@ export class Un<T = UnData, D = UnData> {
             }
           }
         } catch (_) {
-          // 忽略自定义 stack hook 或 stack 不可写导致的失败
+          // 忽略自定义 stack hook 或只读 stack 导致的失败
         }
       }
       throw error;
@@ -349,9 +351,13 @@ export class Un<T = UnData, D = UnData> {
     });
   }
 
-  /** 合并默认配置后生成完整的请求地址（含 baseUrl 和 params），不发请求 */
+  /** 合并默认配置后生成完整请求地址（含 baseUrl 和 params），不发请求 */
   getUri(config: UnConfig<T, D>) {
     const mergedConfig = mergeConfig(this.defaults, config);
+    // 和真正发请求时一样校验地址，避免返回一个请求也发不出去的地址
+    if (typeof mergedConfig.adapter !== "function") {
+      assertRequestUrl(mergedConfig);
+    }
     const fullPath = buildFullPath(
       mergedConfig?.baseUrl ?? "",
       mergedConfig?.url ?? "",

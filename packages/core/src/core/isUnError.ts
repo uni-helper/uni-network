@@ -2,10 +2,9 @@ import type { UnData } from "../types";
 import type { UnError } from "./UnError";
 
 /**
- * 判断一个值是不是 UnError 实例。
+ * 判断一个值是否为 UnError。
  *
- * 因为小程序环境里可能存在多个类副本，instanceof 不可靠，
- * 所以用打标记的方式判断。
+ * 小程序环境可能加载多个类副本，`instanceof` 不可靠，所以检查 `isUnError` 标记。
  */
 export const isUnError = <T = UnData, D = UnData>(
   value: any,

@@ -1,7 +1,9 @@
 import { adapters, requestAdapter } from "../adapters";
-import type { UnConfig, UnData } from "../types";
+import type { UnAdapter, UnConfig, UnData } from "../types";
+import { assertRequestUrl } from "./assertRequestUrl";
 import { isUnCancel } from "./isUnCancel";
 import { UnCanceledError } from "./UnCanceledError";
+import { UnError } from "./UnError";
 
 // 发请求前检查是否已取消；已取消就直接抛错，不真正发请求
 const throwIfCancellationRequested = <T = UnData, D = UnData>(
@@ -16,8 +18,13 @@ const throwIfCancellationRequested = <T = UnData, D = UnData>(
   }
 };
 
-// 系统时间中途回拨会让差值为负，夹到 0
-const elapsedSince = (start: number) => Math.max(0, Date.now() - start);
+/**
+ * 计算耗时，单位毫秒。
+ *
+ * 四舍五入成整数，和 Date.now 的结果一致。系统时间回拨时差值为负，夹到 0。
+ */
+const elapsedSince = (now: () => number, start: number) =>
+  Math.max(0, Math.round(now() - start));
 
 /**
  * 拦截器链的最后一环：选好适配器真正发请求。
@@ -32,20 +39,35 @@ export const dispatchRequest = <T = UnData, D = UnData>(
 ) => {
   throwIfCancellationRequested(config);
 
-  let adapter = requestAdapter<T, D>;
-  if (typeof config.adapter === "string" && adapters[config.adapter]) {
-    adapter = adapters[config.adapter];
+  let adapter: UnAdapter<T, D> = requestAdapter<T, D>;
+  if (typeof config.adapter === "string") {
+    // 适配器名写错时直接报错，不要静默退回 request 适配器
+    const namedAdapter = adapters[config.adapter as keyof typeof adapters];
+    if (!namedAdapter) {
+      throw new UnError(`Unknown adapter '${config.adapter}'`);
+    }
+    adapter = namedAdapter;
   } else if (typeof config.adapter === "function") {
     adapter = config.adapter;
   }
 
-  const start = Date.now();
+  // 只用内置适配器时需要地址；自定义适配器自己决定发到哪里
+  if (adapter !== config.adapter) {
+    assertRequestUrl(config);
+  }
+
+  // performance.now 不受系统时间调整影响，没有时退回 Date.now
+  const now =
+    typeof performance !== "undefined" && typeof performance.now === "function"
+      ? () => performance.now()
+      : () => Date.now();
+  const start = now();
 
   return adapter(config).then(
     (response) => {
       throwIfCancellationRequested(config);
 
-      response.duration = elapsedSince(start);
+      response.duration = elapsedSince(now, start);
 
       return response;
     },
@@ -54,7 +76,7 @@ export const dispatchRequest = <T = UnData, D = UnData>(
         throwIfCancellationRequested(config);
 
         if (error?.response) {
-          error.response.duration = elapsedSince(start);
+          error.response.duration = elapsedSince(now, start);
         }
       }
       throw error;

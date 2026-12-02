@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { UnError } from "../core/UnError";
 import { buildFullPath } from "./buildFullPath";
 
 describe("utils::buildFullPath", () => {
@@ -42,5 +43,39 @@ describe("utils::buildFullPath", () => {
 
   it("should combine URLs when the baseURL and requestedURL are relative", () => {
     expect(buildFullPath("/api", "/users", true, {})).toBe("/api/users");
+  });
+
+  it("should reject a protocol without //", () => {
+    expect(() => buildFullPath("", "http:foo", true, {})).toThrowError(UnError);
+    try {
+      buildFullPath("https://api.github.com", "https:foo/bar", true, {});
+    } catch (error) {
+      expect((error as UnError).code).toBe(UnError.ERR_INVALID_URL);
+    }
+  });
+
+  it("should reject when control characters hide the missing //", () => {
+    expect(() => buildFullPath("", "http\t:foo", true, {})).toThrowError(
+      UnError,
+    );
+    // 开头空白和换行去掉后只剩一个斜杠，仍然非法
+    expect(() =>
+      buildFullPath("", "  http:\n/example.com", true, {}),
+    ).toThrowError(UnError);
+    expect(() => buildFullPath("", "http\r\n:foo", true, {})).toThrowError(
+      UnError,
+    );
+  });
+
+  it("should reject a malformed baseUrl when it is used", () => {
+    expect(() => buildFullPath("http:foo", "/users", true, {})).toThrowError(
+      UnError,
+    );
+  });
+
+  it("should not check a baseUrl that is not used", () => {
+    expect(
+      buildFullPath("http:foo", "https://api.github.com/users", true, {}),
+    ).toBe("https://api.github.com/users");
   });
 });

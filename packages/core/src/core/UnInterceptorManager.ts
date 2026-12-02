@@ -18,13 +18,13 @@ export interface UnInterceptorManagerHandler<V, T = V, D = UnData>
 }
 
 /**
- * 拦截器管理器，分别用于请求和响应。
+ * 拦截器管理器，请求和响应各用一个实例。
  *
- * use() 返回一个 id，用 eject(id) 可以移除对应拦截器。
+ * `use()` 返回 id，`eject(id)` 移除对应的拦截器。
  *
- * id 由自增计数器分配，不会复用：eject 会裁剪末尾空位来避免数组一直增长，
- * 如果 id 还按数组下标算，裁剪之后新注册的拦截器会拿到一个已经被发出去的
- * id，长期持有旧 id 的代码就会误删新拦截器。
+ * id 由自增计数器分配，不复用。`eject` 会裁剪末尾空位，避免数组无限增长。
+ * 如果 id 按数组下标生成，裁剪后新注册的拦截器会拿到已经发出的 id，
+ * 长期持有旧 id 的代码就会误删新拦截器。
  * https://github.com/axios/axios/pull/11139
  */
 
@@ -34,6 +34,23 @@ const normalizeHandlerId = (id: number | string) => {
     return Number(id);
   }
   return id;
+};
+
+/**
+ * 读取选项。
+ *
+ * 只接受选项对象自身或类/模板上的属性。只从 Object.prototype 继承的
+ * 同名属性不算，所以原型被污染也不会改变拦截器行为。
+ */
+const readOption = (options: object | undefined, key: string) => {
+  let current: any = options;
+  while (current != null && current !== Object.prototype) {
+    if (Object.hasOwn(current, key)) {
+      return current[key];
+    }
+    current = Object.getPrototypeOf(current);
+  }
+  return undefined;
 };
 export class UnInterceptorManager<V, T = V, D = UnData> {
   private handlers: (
@@ -54,8 +71,9 @@ export class UnInterceptorManager<V, T = V, D = UnData> {
       id,
       fulfilled,
       rejected,
-      synchronous: options?.synchronous ?? false,
-      runWhen: options?.runWhen,
+      // 只认对象自身或类/模板上的选项。Object.prototype 上被污染的同名属性不算
+      synchronous: readOption(options, "synchronous") ?? false,
+      runWhen: readOption(options, "runWhen"),
     });
     return id;
   }
@@ -69,8 +87,8 @@ export class UnInterceptorManager<V, T = V, D = UnData> {
     if (index !== -1) {
       this.handlers[index] = null;
     }
-    // 删除末尾连续的空位，避免 eject 之后数组一直增长；
-    // 中间的空位不动，保证已有拦截器的执行顺序不变
+    // 删除末尾连续的空位，避免数组无限增长。
+    // 中间的空位保留，已有拦截器的执行顺序不变
     // https://github.com/axios/axios/pull/11087
     while (
       this.handlers.length > 0 &&

@@ -1,3 +1,4 @@
+export * from "./buildAdapterConfig";
 export * from "./buildDownloadConfig";
 export * from "./buildFullPath";
 export * from "./buildRequestConfig";

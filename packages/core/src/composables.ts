@@ -10,7 +10,7 @@ import type {
 } from "./index";
 import { UnError, un } from "./index";
 
-/** 返回结构与 useAxios v14.3.0 对齐 */
+/** 返回值结构与 useAxios v14.3.0 一致 */
 
 export interface UseUnReturn<
   T = UnData,
@@ -18,19 +18,19 @@ export interface UseUnReturn<
   _D = UnData,
   O extends UseUnOptions<T> = UseUnOptions<T>,
 > {
-  /** Un 响应 */
+  /** 响应对象 */
   response: ShallowRef<R | undefined>;
-  /** Un 响应数据 */
+  /** 响应数据 */
   data: O extends UseUnOptionsWithInitialData<T> ? Ref<T> : Ref<T | undefined>;
-  /** 是否已经结束 */
+  /** 请求是否已结束 */
   isFinished: Ref<boolean>;
-  /** 是否正在请求 */
+  /** 请求是否进行中 */
   isLoading: Ref<boolean>;
-  /** 是否已经取消 */
+  /** 请求是否已取消 */
   isAborted: Ref<boolean>;
   /** `isAborted` 别名 */
   isCanceled: Ref<boolean>;
-  /** 发生的错误 */
+  /** 错误 */
   error: ShallowRef<unknown | undefined>;
   /** 取消当前请求 */
   abort: (message?: string | undefined) => void;
@@ -66,26 +66,26 @@ export interface UseUnOptionsBase<T = UnData> {
    */
   shallow?: boolean;
   /**
-   * 是否在新请求发起时中止之前的请求
+   * 发起新请求时是否中止上一个请求
    *
    * @default true
    */
   abortPrevious?: boolean;
   /**
-   * 是否在执行前将请求数据重置为 initialData
+   * 执行前是否把数据重置为 initialData
    *
    * @default false
    */
   resetOnExecute?: boolean;
-  /** 发生错误时调用 */
+  /** 出错时调用 */
   onError?: (e: unknown) => void;
-  /** 成功请求时调用 */
+  /** 请求成功时调用 */
   onSuccess?: (data: T) => void;
   /** 请求结束时调用 */
   onFinish?: () => void;
 }
 export interface UseUnOptionsWithInitialData<T> extends UseUnOptionsBase<T> {
-  /** 在请求还未响应时使用的响应数据 */
+  /** 请求返回前使用的初始数据 */
   initialData: T;
 }
 export type UseUnOptions<T = UnData> =
@@ -99,9 +99,9 @@ const isUnInstance = (val: any) =>
   !!val?.request && !!val?.download && !!val?.upload;
 
 /**
- * 管理一次请求的响应、加载状态和取消操作，用法与 `useAxios` 接近。
+ * 管理一次请求的响应、加载状态和取消操作。用法与 `useAxios` 接近。
  *
- * 传入 `url` 时默认立即发起请求；不传 `url` 时调用返回的 `execute` 手动触发。
+ * 传入 `url` 时默认立即发请求。不传 `url` 时用返回的 `execute` 手动触发。
  */
 export function useUn<
   T = UnData,
@@ -191,7 +191,7 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
   };
 
   if (args.length > 0 + argsPlaceholder) {
-    /** 在这里不能使用 `instanceof`，原因请参考 https://github.com/axios/axios/issues/737 */
+    // 这里不能用 instanceof，原因见 https://github.com/axios/axios/issues/737
     if (isUnInstance(args[0 + argsPlaceholder]))
       instance = args[0 + argsPlaceholder];
     else defaultConfig = args[0 + argsPlaceholder];
@@ -241,7 +241,7 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     isFinished.value = !loading;
   };
 
-  /** 重置 data 为 initialData */
+  /** 把 data 重置为 initialData */
   const resetData = () => {
     if (resetOnExecute) data.value = initialData;
   };

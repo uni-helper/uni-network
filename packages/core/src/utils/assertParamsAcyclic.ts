@@ -5,10 +5,10 @@ const isPlainObject = (value: any) =>
   Object.prototype.toString.call(value) === "[object Object]";
 
 /**
- * 检查 params 里有没有循环引用，有就抛 ERR_BAD_OPTION_VALUE。
+ * 检查 params 是否有循环引用。有就抛 ERR_BAD_OPTION_VALUE。
  *
- * 序列化器遇到循环嵌套会静默丢参数（fast-querystring 直接输出空值），
- * 拼出来的 URL 看似正常却少了东西，排查成本很高，所以提前报错。
+ * 序列化器遇到循环嵌套时不会报错，只会丢掉参数。拼出的地址看起来正常，
+ * 但参数已经缺失，很难排查。所以序列化前先检查。
  *
  * 仅在本库内部使用，不从 utils/index 导出。
  */
@@ -25,7 +25,7 @@ export const assertParamsAcyclic = (params?: UnParams) => {
 
     const { value, done } = entry;
 
-    // 只关心普通对象和数组，其它类型（含 URLSearchParams）交给序列化器
+    // 只检查普通对象和数组。其它类型（含 URLSearchParams）由序列化器处理
     if (!isPlainObject(value) && !Array.isArray(value)) {
       continue;
     }

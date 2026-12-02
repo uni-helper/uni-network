@@ -1,46 +1,38 @@
 import statuses from "statuses-es";
 import { settle } from "../core/settle";
-import { UnCanceledError } from "../core/UnCanceledError";
-import type { UnCancelTokenListener } from "../core/UnCancelToken";
-import { UnError } from "../core/UnError";
 import type { UnConfig, UnData, UnResponse } from "../types";
 import { buildRequestConfig } from "../utils";
+import { createAdapterError } from "./error";
+import { bindTaskCancel } from "./task";
 
 /**
  * 普通请求适配器，封装 uni.request。
  *
- * 负责把 UnConfig 转成 uni.request 参数、注册取消监听和
- * headers/chunk 事件回调，最后用 settle 决定 resolve 还是 reject。
- * statusText 通过 statuses-es 由状态码反查，各平台字段名不一致
- * （errMsg/errmsg、header/headers）都做了兼容。
+ * 把 UnConfig 转成 uni.request 参数，挂上取消监听和 headers/chunk 回调，
+ * 最后用 settle 决定 resolve 还是 reject。statusText 由 statuses-es 按
+ * 状态码反查。各平台的字段名不同，errMsg/errmsg、header/headers 都做了兼容。
  */
 export const requestAdapter = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
 ) =>
   new Promise<UnResponse<T, D>>((resolve, reject) => {
-    const { onHeadersReceived, onChunkReceived, cancelToken, signal } = config;
+    const { onHeadersReceived, onChunkReceived } = config;
 
     const requestConfig = buildRequestConfig(config);
 
-    let onCanceled: UnCancelTokenListener;
-    // 请求结束后反注册取消监听，避免泄漏
-    const done = () => {
-      cancelToken?.unsubscribe(onCanceled);
-      signal?.removeEventListener?.("abort", onCanceled);
-    };
+    const holder: { task?: UniApp.RequestTask } = {};
+    // 取消监听要在创建 task 之后才能注册，success/fail 都晚于这里执行
+    let done = () => {};
 
-    let task: UniApp.RequestTask | undefined;
-
-    // 发请求。注意 task 是同步赋值的，取消回调里能立刻拿到并 abort
-    task = uni.request({
+    // success 和 fail 都在 uni.request 返回之后才执行，这里同步拿到 task 即可
+    const task = uni.request({
       ...requestConfig,
       success: (res) => {
         let statusText: string | undefined;
         try {
           statusText = statuses(res?.statusCode)?.toString();
-        } catch (_) {
-          // ↑ 为支付宝小程序保留 (_)
-          // 当 statusCode 不合法、statuses 抛出错误时，设置 statusText 为 undefined
+        } catch {
+          // 支付宝小程序的 statusCode 可能不合法，statuses 会抛错
           statusText = undefined;
         }
         const response: UnResponse<T, D> = {
@@ -72,57 +64,28 @@ export const requestAdapter = <T = UnData, D = UnData>(
         );
       },
       fail: (err) => {
-        switch (err.errMsg) {
-          case "request:fail abort":
-            reject(new UnError(err.errMsg, UnError.ERR_CANCELED, config, task));
-            break;
-          case "request:fail timeout":
-            reject(new UnError(err.errMsg, UnError.ETIMEDOUT, config, task));
-            break;
-          default:
-            reject(new UnError(err.errMsg, UnError.ERR_NETWORK, config, task));
-            break;
-        }
+        reject(createAdapterError(err, config, task));
         done();
       },
       complete: () => {
         if (onHeadersReceived) {
-          task?.offHeadersReceived(onHeadersReceived);
+          task.offHeadersReceived?.(onHeadersReceived);
         }
         if (onChunkReceived) {
           // @ts-expect-error uni-app types lost
-          task?.offChunkReceived(onChunkReceived);
+          task.offChunkReceived?.(onChunkReceived);
         }
       },
     });
+    holder.task = task;
 
     if (onHeadersReceived) {
-      task.onHeadersReceived(onHeadersReceived);
+      task.onHeadersReceived?.(onHeadersReceived);
     }
     if (onChunkReceived) {
       // @ts-expect-error uni-app types lost
-      task.onChunkReceived(onChunkReceived);
+      task.onChunkReceived?.(onChunkReceived);
     }
 
-    if (cancelToken || signal) {
-      onCanceled = (cancel) => {
-        if (!task) {
-          return;
-        }
-        reject(
-          // @ts-expect-error type not existed
-          !cancel || cancel.type
-            ? new UnCanceledError(undefined, config, task)
-            : cancel,
-        );
-        task.abort();
-        done();
-        task = undefined;
-      };
-
-      cancelToken?.subscribe(onCanceled);
-      signal?.aborted
-        ? onCanceled({})
-        : signal?.addEventListener?.("abort", onCanceled);
-    }
+    done = bindTaskCancel(config, holder, reject);
   });

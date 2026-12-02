@@ -16,33 +16,33 @@ import type {
 } from "./common";
 
 export interface UnConfig<T = UnData, D = UnData> {
-  /** 用于请求的服务器 URL */
+  /** 请求的服务器地址 */
   url?: string;
   /**
-   * 创建请求时使用的方法
+   * 请求方法
    *
-   * 默认为 'GET'
+   * 默认为 `GET`
    */
   method?: UnMethod;
-  /** 自动加在 `url` 前面，除非 `url` 是一个绝对 URL 且选项 `allowAbsoluteUrls` 为 true */
+  /** 加在 `url` 前面。`url` 是绝对地址且 `allowAbsoluteUrls` 为 `true` 时不加 */
   baseUrl?: string;
   /**
-   * 决定是否允许绝对 URL 覆盖配置的 `baseUrl`
+   * 是否允许绝对地址覆盖 `baseUrl`
    *
-   * 当设置为 true（默认）时，绝对值的 `url` 会覆盖 `baseUrl`
+   * 为 `true`（默认）时，绝对地址的 `url` 覆盖 `baseUrl`。
    *
-   * 当设置为 false 时，绝对值的 `url` 会始终被 `baseUrl` 前置
+   * 为 `false` 时，绝对地址的 `url` 也加 `baseUrl` 前缀。
    */
   allowAbsoluteUrls?: boolean;
-  /** 自定义请求头，不能设置 Referer */
+  /** 请求头。不能设置 Referer */
   headers?: UnHeaders;
-  /** 与请求一起发送的 URL 参数 */
+  /** 随请求发送的查询参数 */
   params?: UnParams;
   /**
-   * 可选方法，主要用于序列化 `params`
+   * 序列化 `params` 的方法
    *
-   * 默认使用 [fast-querystring](https://github.com/anonrig/fast-querystring)
-   * 序列化，需要自行处理嵌套值
+   * 默认使用 [fast-querystring](https://github.com/anonrig/fast-querystring)。
+   * 嵌套值需要自行处理。
    *
    * [picoquery](https://github.com/43081j/picoquery) 在 fast-querystring
    * 基础上支持嵌套值、增加可配置性
@@ -60,172 +60,161 @@ export interface UnConfig<T = UnData, D = UnData> {
    */
   paramsSerializer?: UnParamsSerializer;
   /**
-   * 作为请求体被发送的数据
+   * 请求体
    *
-   * 必须是以下类型之一：string、ArrayBuffer、Record<string, any>
+   * 类型为 `string`、`ArrayBuffer` 或 `Record<string, any>` 之一。
    */
   data?: D;
   /**
-   * 指定请求超时的毫秒数
+   * 超时时间，单位毫秒
    *
-   * 如果请求时间超过 `timeout` 的值，则请求会被中断
-   *
-   * 要设置永不超时，可以将其设置为 Number.POSITIVE_INFINITY
-   *
-   * 默认值是实际调用的 API 的默认值
+   * 请求时间超过 `timeout` 时中断请求。
+   * 设为 `Number.POSITIVE_INFINITY` 表示不超时。
+   * 默认值来自实际调用的 uni API。
    */
   timeout?: number;
   /**
-   * 允许自定义处理请求
+   * 适配器
    *
-   * 可以指定为 `request`、`upload` 和 `download` 三者之一
-   *
-   * 也可以指定为一个方法，返回一个 Promise 并提供一个有效的响应
-   *
-   * 如果你正在使用 un.request、un.download、un.upload、un.get 等别名方法，则无需再指定该键的值
-   *
-   * 默认为 'request'
+   * 可以是 `request`、`upload`、`download` 之一，也可以是返回响应的函数。
+   * 使用 `un.request`、`un.download`、`un.upload`、`un.get` 等别名时不需要指定。
+   * 默认为 `request`。
    */
   adapter?: "request" | "download" | "upload" | UnAdapter<T, D>;
   /**
-   * 定义了对于给定的 HTTP 状态码该 resolve 还是 reject
+   * 决定状态码是否算成功
    *
-   * 返回 true 时 resolve，返回 false 或 null 时 reject
-   *
-   * 默认为 (status) => status >= 200 && status < 300
+   * 返回 `true` 时 resolve，返回 `false` 或 `null` 时 reject。
+   * 默认为 `(status) => status >= 200 && status < 300`。
    */
   validateStatus?: UnValidateStatus;
-  /** 用于取消请求 */
+  /** 取消请求用 */
   signal?: UnGenericAbortSignal;
-  /** 用于取消请求 */
+  /** 取消请求用 */
   cancelToken?: UnCancelToken<T, D> | undefined;
   /**
-   * 监听 HTTP Response Header 事件
+   * 监听响应头事件
    *
-   * 会比请求完成事件更早
+   * 比请求完成事件更早触发。
    */
   onHeadersReceived?: (response?: { headers?: UnHeaders }) => void;
 
   /**
-   * Request 使用
+   * request 专用
    *
-   * 服务器返回数据的类型
+   * 返回数据的类型
    *
-   * 如果设置为 json，会尝试对返回的数据做一次 JSON.parse
-   *
-   * 默认为 json
+   * 设为 `json` 时对返回的数据做一次 `JSON.parse`。默认为 `json`。
    */
   dataType?: UnDataType;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 响应的数据类型
-   *
-   * 默认为 text
+   * 响应的数据类型。默认为 `text`。
    */
   responseType?: UnResponseType;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否验证 ssl 证书
+   * 是否校验 SSL 证书
    *
-   * 默认为 true
+   * 默认为 `true`
    */
   sslVerify?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 跨域请求时是否需要使用凭证
+   * 跨域请求是否携带凭证
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   withCredentials?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否在 DNS 解析时优先使用 ipv4
+   * DNS 解析是否优先使用 IPv4
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   firstIpv4?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启 http2
+   * 是否启用 HTTP/2
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableHttp2?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启 quic
+   * 是否启用 QUIC
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableQuic?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启缓存
+   * 是否启用缓存
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableCache?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启 HttpDNS 服务
+   * 是否启用 HttpDNS
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableHttpDNS?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * HttpDNS 服务商 Id
+   * HttpDNS 服务商 ID
    */
   httpDNSServiceId?: string;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启 transfer-encoding chunked
+   * 是否启用 Transfer-Encoding chunked
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableChunked?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否在 wifi 下使用移动网络发送请求
+   * WLAN 下是否使用移动网络发送请求
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   forceCellularNetwork?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否可在 headers 中编辑 cookie
+   * 是否允许在请求头中编辑 Cookie
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   enableCookie?: boolean;
   /**
-   * Request 使用
+   * request 专用
    *
-   * 是否开启云加速
+   * 是否启用云加速
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   cloudCache?:
     | boolean
     | {
         /**
-         * 用于指定 query 中哪些字段不作为缓存依据
+         * 指定查询参数中哪些字段不作为缓存依据
          */
         excludeURLQueries?: string[];
         /**
-         * 用于表达云加速缓存的最快刷新时间
+         * 云加速缓存的最快刷新时间
          *
          * 单位 s
          */
@@ -233,69 +222,65 @@ export interface UnConfig<T = UnData, D = UnData> {
         [key: string]: any;
       };
   /**
-   * Request 使用
+   * request 专用
    *
-   * 控制当前请求是否延时至首屏内容渲染后发送
+   * 当前请求是否延时至首屏渲染后发送
    *
-   * 默认为 false
+   * 默认为 `false`
    */
   defer?: boolean;
 
   /**
-   * Request 使用
+   * request 专用
    *
    * 监听 Transfer-Encoding Chunk Received 事件
    *
-   * 当接收到新的 chunk 时触发
+   * 收到新的 chunk 时触发
    */
   onChunkReceived?: (response?: { data?: ArrayBuffer }) => void;
 
   /**
-   * Upload 使用
+   * upload 专用
    *
-   * 需要上传的文件列表，files 和 filePath 必填一个
+   * 上传文件列表。`files` 和 `filePath` 至少填写一个
    *
-   * 使用该参数时，filePath 和 name 无效
+   * 使用本参数时 `filePath` 和 `name` 无效
    *
-   * 不支持小程序
+   * 小程序不支持
    */
   files?: UnFile[];
   /**
-   * Upload 使用
+   * upload 专用
    *
    * 文件类型
    */
   fileType?: UnFileType;
   /**
-   * Upload 使用
+   * upload 专用
    *
    * 文件对象
    */
   file?: File;
   /**
-   * Upload 使用
+   * upload 专用：文件路径。`files` 和 `filePath` 至少填写一个
    *
-   * 文件路径，files 和 filePath 必填一个
-   *
-   * Download 使用
-   *
-   * 文件下载后存储的本地路径
+   * download 专用：文件下载后的本地存储路径
    */
   filePath?: string;
   /**
-   * Upload 使用
+   * upload 专用
    *
-   * 文件对应的 key , 开发者在服务器端通过这个 key 可以获取到文件二进制内容
+   * 文件对应的键。服务器端用这个键获取文件内容
    */
   name?: string;
   /**
-   * Upload 使用
+   * upload 专用
    *
-   * 一个对象，会作为 HTTP 请求中其它额外的 form data
+   * 对象。作为额外的表单数据随请求发送
    */
   formData?: Record<string, any>;
   /**
-   * Download 使用
+   * download 专用
    *
    * 下载进度变化时触发
    *
@@ -304,7 +289,7 @@ export interface UnConfig<T = UnData, D = UnData> {
    */
   onDownloadProgress?: UnOnProgress;
   /**
-   * Download 使用
+   * download 专用
    *
    * 下载进度变化时触发
    *
@@ -313,7 +298,7 @@ export interface UnConfig<T = UnData, D = UnData> {
    */
   onDownloadProgressUpdate?: UnOnProgress;
   /**
-   * Upload 使用
+   * upload 专用
    *
    * 上传进度变化时触发
    *
@@ -322,7 +307,7 @@ export interface UnConfig<T = UnData, D = UnData> {
    */
   onUploadProgress?: UnOnProgress;
   /**
-   * Upload 使用
+   * upload 专用
    *
    * 上传进度变化时触发
    *
@@ -331,18 +316,18 @@ export interface UnConfig<T = UnData, D = UnData> {
    */
   onUploadProgressUpdate?: UnOnProgress;
   /**
-   * Upload / download 使用
+   * upload 和 download 专用
    *
-   * 上传/下载进度变化时触发
+   * 上传或下载进度变化时触发
    *
    * 优先级 onUploadProgress / onDownloadProgress > onUploadProgressUpdate /
    * onDownloadProgressUpdate > onProgress > onProgressUpdate
    */
   onProgress?: UnOnProgress;
   /**
-   * Upload / download 使用
+   * upload 和 download 专用
    *
-   * 上传/下载进度变化时触发
+   * 上传或下载进度变化时触发
    *
    * 优先级 onUploadProgress / onDownloadProgress > onUploadProgressUpdate /
    * onDownloadProgressUpdate > onProgress > onProgressUpdate

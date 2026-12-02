@@ -117,3 +117,36 @@ describe("request error stack decoration", () => {
     expect(error.stack.split(CAUSED_BY_SEPARATOR)).toHaveLength(2);
   });
 });
+
+describe("getUri", () => {
+  it("should build the full url", () => {
+    const un = new Un({
+      baseUrl: "https://api.example.com/v1",
+    } as any);
+
+    expect(un.getUri({ url: "/user", params: { id: 1 } })).toBe(
+      "https://api.example.com/v1/user?id=1",
+    );
+  });
+
+  it("should reject a nullish url without baseUrl", () => {
+    // 请求也发不出去的配置，getUri 直接报错，不返回只有查询串的地址
+    const un = new Un();
+
+    expect(() => un.getUri({ params: { a: 1 } } as any)).toThrowError(
+      /Invalid URL/,
+    );
+  });
+
+  it("should accept a nullish url with baseUrl", () => {
+    const un = new Un({ baseUrl: "https://api.example.com" } as any);
+
+    expect(un.getUri({} as any)).toBe("https://api.example.com");
+  });
+
+  it("should skip the check for a custom adapter", () => {
+    const un = new Un();
+
+    expect(() => un.getUri({ adapter: async () => ({}) } as any)).not.toThrow();
+  });
+});

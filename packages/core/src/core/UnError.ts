@@ -2,11 +2,13 @@ import type { UnConfig, UnData, UnResponse, UnTask } from "../types";
 import { appendCauseStack } from "./causeStack";
 
 /**
- * 请求错误类。网络失败、超时、状态码不在 validateStatus 范围内等
- * 都会抛出这个错误，携带 code / config / task / response 等上下文。
+ * 请求错误类。
+ *
+ * 网络失败、超时、状态码不在 validateStatus 范围内时都会抛出这个错误。
+ * 错误带有 code、config、task 和 response 等上下文。
  */
 export class UnError<T = UnData, D = UnData> extends Error {
-  // 错误码常量，和 axios 保持一致，方便按 code 分支处理
+  // 错误码常量。和 axios 一致，方便按 code 分支
   static ERR_FR_TOO_MANY_REDIRECTS = "ERR_FR_TOO_MANY_REDIRECTS";
   static ERR_BAD_OPTION_VALUE = "ERR_BAD_OPTION_VALUE";
   static ERR_BAD_OPTION = "ERR_BAD_OPTION";
@@ -50,7 +52,7 @@ export class UnError<T = UnData, D = UnData> extends Error {
 
     this.isUnError = true;
 
-    // cause 属性设为不可枚举：错误里套着 cause 时，JSON.stringify 会因为循环引用报错
+    // cause 设为不可枚举。cause 可能指回错误自身，可枚举时 JSON.stringify 会失败
     // https://github.com/axios/axios/pull/10913
     Object.defineProperty(this, "cause", {
       value: undefined,
@@ -61,7 +63,7 @@ export class UnError<T = UnData, D = UnData> extends Error {
   }
 
   toJSON() {
-    // 序列化用的对象，保留 message/stack/config/code/status 等关键信息
+    // 序列化结果保留 message、stack、config、code 和 status
     return {
       message: this.message,
       name: this.name,
@@ -91,8 +93,9 @@ export class UnError<T = UnData, D = UnData> extends Error {
   }
 
   /**
-   * 把一个原生 Error 包装成 UnError，尽量保留原始错误的
-   * name、status 和 cause，方便排查根因。
+   * 把原生 Error 包装成 UnError。
+   *
+   * 保留原始错误的 name、status 和 cause，方便排查根因。
    */
   static from<TT = UnData, DD = UnData>(
     error?: Error,
@@ -112,7 +115,7 @@ export class UnError<T = UnData, D = UnData> extends Error {
     );
     if (error && unError.cause == null) {
       unError.cause = error;
-      // 只读 stack 的上报工具靠这一段才能看到根因
+      // 只读 stack 的上报工具需要这一段才能看到根因
       appendCauseStack(unError, error);
     }
     unError.name = error?.name ?? "Error";

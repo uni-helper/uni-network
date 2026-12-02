@@ -5,11 +5,27 @@ import { UnError } from "./UnError";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("core::dispatchRequest", () => {
   it("should record how long the adapter took", async () => {
     // 第一次取起始时间，第二次取结束时间
+    vi.spyOn(performance, "now")
+      .mockReturnValueOnce(1000.2)
+      .mockReturnValueOnce(1013.9);
+
+    const response = await dispatchRequest({
+      url: "/foo",
+      adapter: async (config: any) => ({ config, status: 200, data: "ok" }),
+    } as any);
+
+    // 13.7 毫秒四舍五入成 14
+    expect(response.duration).toBe(14);
+  });
+
+  it("should fall back to Date.now without performance.now", async () => {
+    vi.stubGlobal("performance", {});
     vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1013);
 
     const response = await dispatchRequest({
@@ -20,8 +36,23 @@ describe("core::dispatchRequest", () => {
     expect(response.duration).toBe(13);
   });
 
+  it("should clamp a backwards clock to zero", async () => {
+    vi.spyOn(performance, "now")
+      .mockReturnValueOnce(2000)
+      .mockReturnValueOnce(1990);
+
+    const response = await dispatchRequest({
+      url: "/foo",
+      adapter: async (config: any) => ({ config, status: 200, data: "ok" }),
+    } as any);
+
+    expect(response.duration).toBe(0);
+  });
+
   it("should record duration on the response attached to an error", async () => {
-    vi.spyOn(Date, "now").mockReturnValueOnce(2000).mockReturnValueOnce(2007);
+    vi.spyOn(performance, "now")
+      .mockReturnValueOnce(2000)
+      .mockReturnValueOnce(2007);
 
     const response = { status: 500, data: "bad" };
     const error = await dispatchRequest({
@@ -51,5 +82,42 @@ describe("core::dispatchRequest", () => {
       } as any),
     ).toThrow(UnCanceledError);
     expect(adapter).not.toHaveBeenCalled();
+  });
+
+  it("should reject an unknown adapter name", () => {
+    expect(() =>
+      dispatchRequest({ url: "/foo", adapter: "fetch" } as any),
+    ).toThrow("Unknown adapter 'fetch'");
+  });
+
+  it("should reject a built-in request without url", () => {
+    const error = (() => {
+      try {
+        dispatchRequest({ adapter: "request" } as any);
+      } catch (error) {
+        return error as UnError;
+      }
+    })();
+
+    expect(error?.code).toBe(UnError.ERR_INVALID_URL);
+  });
+
+  it("should send a request with baseUrl and no url", () => {
+    vi.spyOn(performance, "now").mockReturnValue(0);
+
+    const adapter = vi.fn(async () => ({ status: 200, data: "ok" }));
+
+    expect(() =>
+      dispatchRequest({ baseUrl: "https://a.example", adapter } as any),
+    ).not.toThrow();
+    expect(adapter).toHaveBeenCalledTimes(1);
+  });
+
+  it("should not check the url for a custom adapter", () => {
+    vi.spyOn(performance, "now").mockReturnValue(0);
+
+    const adapter = vi.fn(async () => ({ status: 200, data: "ok" }));
+
+    expect(() => dispatchRequest({ adapter } as any)).not.toThrow();
   });
 });

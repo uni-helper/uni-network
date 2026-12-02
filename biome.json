@@ -12,6 +12,7 @@
       "!**/package.json",
       "!**/lerna.json",
       "!**/coverage",
+      "!**/CHANGELOG.md",
       "!**/banner.svg",
       "!**/index.md"
     ]

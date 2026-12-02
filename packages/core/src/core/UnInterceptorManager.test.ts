@@ -56,3 +56,38 @@ describe("core::UnInterceptorManager", () => {
     expect((manager as any).handlers).toHaveLength(0);
   });
 });
+
+describe("core::UnInterceptorManager options", () => {
+  it("should ignore options inherited only from Object.prototype", () => {
+    // 原型被污染时不能改变拦截器行为
+    (Object.prototype as any).synchronous = true;
+    (Object.prototype as any).runWhen = () => false;
+
+    try {
+      const manager = new UnInterceptorManager<string>();
+      manager.use((value) => value);
+
+      const handler = (manager as any).handlers[0];
+      expect(handler.synchronous).toBe(false);
+      expect(handler.runWhen).toBeUndefined();
+    } finally {
+      delete (Object.prototype as any).synchronous;
+      delete (Object.prototype as any).runWhen;
+    }
+  });
+
+  it("should read options from a template object", () => {
+    const runWhen = () => true;
+    const manager = new UnInterceptorManager<string>();
+    manager.use((value) => value, undefined, Object.create({ runWhen }));
+
+    expect((manager as any).handlers[0].runWhen).toBe(runWhen);
+  });
+
+  it("should read own options", () => {
+    const manager = new UnInterceptorManager<string>();
+    manager.use((value) => value, undefined, { synchronous: true });
+
+    expect((manager as any).handlers[0].synchronous).toBe(true);
+  });
+});
