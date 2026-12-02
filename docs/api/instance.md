@@ -1,6 +1,6 @@
 # 实例
 
-可以使用自定义配置创建一个实例。
+可以用自定义配置创建实例。
 
 ## un.create([config])
 
@@ -23,7 +23,7 @@ instance.request({
 
 ## 实例方法
 
-以下是可用的实例方法。指定的配置将与实例的配置合并。
+以下是实例方法。传入的配置与实例配置合并。
 
 - `un.request(config)`
 - `un.download(config)`

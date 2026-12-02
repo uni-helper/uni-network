@@ -1,6 +1,6 @@
 # TypeScript 支持
 
-`@uni-helper/uni-network` 使用 TypeScript 编写，你可以享受到完整的 TypeScript 支持。
+`@uni-helper/uni-network` 用 TypeScript 编写，提供完整的 TypeScript 支持。
 
 最常见的一个类型问题是，调用 API 时得不到响应数据和请求数据的类型。
 
@@ -89,11 +89,11 @@ const response = await un<
 
 ::: tip 泛型类型设计
 
-如果你只想修改响应的类型，而不修改其它类型，你仍然需要书写三个泛型类型。这和 `axios` 的泛型类型设计不同，因为 `uni-app` 对数据类型有更严格的要求。同理，`as any` 的类型断言也是出于同样的原因。
+只修改响应类型、不改其它类型时，仍要写三个泛型类型。这和 `axios` 的泛型设计不同，原因是 `uni-app` 对数据类型要求更严格。`as any` 类型断言的原因相同。
 
 :::
 
-你可以从 `@uni-helper/uni-network` 中导入 `UnData` 以保持前两个泛型类型的默认值。
+可以从 `@uni-helper/uni-network` 导入 `UnData`，保持前两个泛型类型的默认值。
 
 ```typescript
 import { un, type UnData } from "@uni-helper/uni-network";

@@ -81,6 +81,10 @@ export default defineConfig({
             link: "/advanced/handling-errors",
           },
           { text: "取消请求", link: "/advanced/cancellation" },
+          {
+            text: `uni-app x <span class="VPBadge info">v1.2.0+</span>`,
+            link: "/advanced/uni-app-x",
+          },
           { text: "TypeScript 支持", link: "/advanced/typescript-support" },
           { text: "高级功能", link: "/advanced/enhancements" },
           {

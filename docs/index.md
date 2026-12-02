@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: 'Uni Network'
-  tagline: 为 uni-app 打造的基于 Promise 的 HTTP 客户端。
+  tagline: 为 uni-app 和 uni-app x 打造的基于 Promise 的 HTTP 客户端。
   actions:
     - theme: brand
       text: 起步 →

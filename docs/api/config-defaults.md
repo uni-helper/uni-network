@@ -1,8 +1,8 @@
 # 默认配置
 
-你可以指定默认配置，它将作用于每个请求。
+默认配置作用于每个请求。
 
-## 全局配置默认值
+## 全局默认配置
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -10,12 +10,12 @@ import { un } from "@uni-helper/uni-network";
 un.defaults.baseUrl = "https://api.example.com";
 ```
 
-## 自定义实例默认值
+## 实例默认配置
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
 
-// 创建实例时配置默认值
+// 创建实例时设置默认值
 const instance = un.create({
   baseUrl: "https://api.example.com",
 });
@@ -24,20 +24,20 @@ const instance = un.create({
 instance.defaults.baseUrl = "https://api.another-example.com";
 ```
 
-## 配置的优先级
+## 配置优先级
 
-配置将会按优先级进行合并。优先级从低到高是内置的默认值、实例的 `defaults` 配置、请求的 `config`。下面是一个例子。
+配置按优先级合并。从低到高为：内置默认值、实例的 `defaults`、请求的 `config`。示例：
 
 ```typescript
-// 使用库提供的默认配置创建实例
-// 此时超时配置的默认值是实际调用的 API 的默认值
+// 用库的默认配置创建实例
+// 此时超时时间取自实际调用的 uni API
 const instance = un.create();
 
-// 重写库的超时默认值
-// 现在，所有使用此实例的请求都将等待 2.5 秒，然后才会超时
+// 修改实例的超时时间
+// 现在，这个实例的所有请求在 2.5 秒后超时
 instance.defaults.timeout = 2500;
 
-// 重写此请求的超时时间，因为该请求需要很长时间
+// 这个请求需要更长时间，单独修改超时时间
 instance.get("/longRequest", {
   timeout: 5000,
 });

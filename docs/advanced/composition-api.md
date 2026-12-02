@@ -7,11 +7,11 @@
 
 :::
 
-如果你还不了解组合式函数，请先阅读 [组合式 API 常见问答](https://cn.vuejs.org/guide/extras/composition-api-faq.html) 和 [组合式函数](https://cn.vuejs.org/guide/reusability/composables.html)。
+不了解组合式函数时，请先阅读 [组合式 API 常见问答](https://cn.vuejs.org/guide/extras/composition-api-faq.html) 和 [组合式函数](https://cn.vuejs.org/guide/reusability/composables.html)。
 
-我们使用 [vue-demi](https://github.com/vueuse/vue-demi) 和 [@vueuse/core](https://vueuse.org/) 来同时支持 `vue2` 和 `vue3`。请先阅读它们的使用说明。
+本库用 [vue-demi](https://github.com/vueuse/vue-demi) 和 [@vueuse/core](https://vueuse.org/) 同时支持 `vue2` 和 `vue3`。请先阅读它们的使用说明。
 
-组合式函数通过可选依赖使用 `@vueuse/core`，支持的版本范围是 `^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0 || ^14.0.0 || ^15.0.0`。
+组合式函数把 `@vueuse/core` 作为可选依赖使用，支持版本范围为 `^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0 || ^14.0.0 || ^15.0.0`。
 
 ::: code-group
 
@@ -29,9 +29,9 @@ pnpm add @vueuse/core
 
 :::
 
-在 `uni-app` 中使用较新版本的 `@vueuse/core` 时如果遇到问题，可以查看 [dcloudio/uni-app#4604](https://github.com/dcloudio/uni-app/issues/4604) 内提供的解决方案。
+在 `uni-app` 中使用较新版本的 `@vueuse/core` 遇到问题时，请查看 [dcloudio/uni-app#4604](https://github.com/dcloudio/uni-app/issues/4604) 中的解决方案。
 
-从 `@uni-helper/uni-network/composables` 中导入组合式函数后即可使用。
+从 `@uni-helper/uni-network/composables` 导入组合式函数即可使用。
 
 ```typescript
 import { useUn } from "@uni-helper/uni-network/composables";

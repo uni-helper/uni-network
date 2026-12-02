@@ -2,7 +2,7 @@
 
 ## AbortController
 
-支持使用 [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) 取消请求。要使用 AbortController，请使用 Polyfill。
+支持用 [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) 取消请求。使用前需要引入 polyfill。
 
 ### abortcontroller-polyfill
 
@@ -22,11 +22,11 @@ pnpm add abortcontroller-polyfill@^1.7.5
 
 :::
 
-在 `App.vue` 中尽可能早地导入，后续可全局使用。
+在 `App.vue` 中尽量早地导入。导入后可以全局使用。
 
 ```vue
 <script setup>
-// 尽可能早地导入，后续可全局使用
+// 尽量早地导入。导入后可以全局使用
 import 'abortcontroller-polyfill/dist/abortcontroller-polyfill-only';
 </script>
 ```
@@ -49,7 +49,7 @@ pnpm add abort-controller@^3.0.0
 
 :::
 
-必须导入后使用，不可全局使用。
+必须导入后使用，不能全局使用。
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -73,7 +73,7 @@ controller.abort();
 
 ## CancelToken
 
-你也可以使用 `CancelToken` 来取消请求。
+也可以用 `CancelToken` 取消请求。
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -100,11 +100,11 @@ un.post(
     cancelToken: source.token,
   },
 );
-// 取消请求（信息是可选的）
+// 取消请求。信息是可选的
 source.cancel("Operation canceled by the user.");
 ```
 
-你也可以通过向 `CancelToken` 构造函数传递一个执行函数来创建一个 `CancelToken` 实例。
+也可以给 `CancelToken` 构造函数传入一个执行函数，创建 `CancelToken` 实例。
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -124,12 +124,12 @@ cancel();
 
 ::: tip 取消请求的数量
 
-你可以用同一个 `CancelToken` / `AbortController` 取消几个请求。
+同一个 `CancelToken` 或 `AbortController` 可以取消多个请求。
 
 :::
 
 ::: tip 发起请求时取消请求
 
-如果在发起请求的时候已经取消请求，那么该请求就会被立即取消，不会真正发起请求。
+发起请求时如果已经取消，请求立即取消，不会真正发出。
 
 :::

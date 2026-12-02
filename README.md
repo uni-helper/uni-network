@@ -52,7 +52,9 @@
   >
 </p>
 
-为 `uni-app` 打造的基于 `Promise` 的 HTTP 客户端。要求 `node>=18`。
+为 `uni-app` 和 `uni-app x` 打造的基于 `Promise` 的 HTTP 客户端。要求 `node>=18`。
+
+uni-app x 的适配范围、任务方法差异和错误码对照见[在线文档](https://uni-helper.js.org/uni-network/advanced/uni-app-x)。
 
 在线文档：[uni-network.netlify.app](https://uni-network.netlify.app) · [uni-network.pages.dev](https://uni-network.pages.dev) · [uni-helper.js.org/uni-network](https://uni-helper.js.org/uni-network)
 
@@ -90,9 +92,9 @@ un.get("/user?ID=12345").then((response) => {
 
 ## 包
 
-| 包名                                                                        | 说明                                             |
-| --------------------------------------------------------------------------- | ------------------------------------------------ |
-| [@uni-helper/uni-network](https://npmx.dev/package/@uni-helper/uni-network) | 为 `uni-app` 打造的基于 `Promise` 的 HTTP 客户端 |
+| 包名                                                                        | 说明                                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [@uni-helper/uni-network](https://npmx.dev/package/@uni-helper/uni-network) | 为 `uni-app` 和 `uni-app x` 打造的基于 `Promise` 的 HTTP 客户端 |
 
 ## 参与贡献
 

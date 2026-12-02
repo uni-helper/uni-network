@@ -38,7 +38,7 @@ un.get("/user", {
 
 ::: tip 名称
 
-`un` 是 `uni` 和 `network` 的首字母缩写。如果你不习惯这个名称，你可以在导入时自行调整，比如使用 `uniNetwork`：`import { un as uniNetwork } from '@uni-helper/uni-network';`。
+`un` 是 `uni` 和 `network` 的首字母缩写。导入时可以改名，例如 `import { un as uniNetwork } from "@uni-helper/uni-network";`。
 
 :::
 
@@ -77,7 +77,7 @@ un.post("/user", {
 
 ## 上传文件
 
-`un.upload` 走 `uni.uploadFile`。`filePath` 和 `files` 必填一个（`files` 不支持小程序），`name` 是服务器读取文件的 key。
+`un.upload` 调用 `uni.uploadFile`。`filePath` 和 `files` 至少填写一个（`files` 不支持小程序）。`name` 是服务器读取文件的键。
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -87,7 +87,7 @@ uni.chooseImage({
     un.upload("https://example.com/upload", {
       filePath: res.tempFilePaths[0],
       name: "file",
-      // 会作为额外的 form data 一起提交
+      // 作为额外的表单数据一起提交
       formData: { userId: "12345" },
     })
       .then((response) => {
@@ -103,7 +103,7 @@ uni.chooseImage({
 
 ## 下载文件
 
-`un.download` 走 `uni.downloadFile`。不传 `filePath` 时文件存到临时路径，路径在 `response.tempFilePath`；传了 `filePath` 则原样返回在 `response.filePath`。
+`un.download` 调用 `uni.downloadFile`。不传 `filePath` 时文件存到临时路径，路径在 `response.tempFilePath`。传入 `filePath` 时，`response.filePath` 返回同一个值。
 
 ```typescript
 import { un } from "@uni-helper/uni-network";
@@ -121,7 +121,7 @@ un.download("https://example.com/file.pdf", {
 });
 ```
 
-上传和下载都可以在配置里传进度回调，见[请求配置](../api/request-config.md)。
+上传和下载都可以在配置中传入进度回调，见[请求配置](../api/request-config.md)。
 
 ## 并发请求
 
@@ -142,4 +142,4 @@ Promise.all([getUserAccount(), getUserPermissions()]).then((responses) => {
 });
 ```
 
-基本用例应该能让你初步上手 `@uni-helper/uni-network`。你可以动手尝试一下，也可以继续往下阅读。
+以上用例可以帮你看懂 `@uni-helper/uni-network` 的基本用法。可以动手试一下，也可以继续往下阅读。
