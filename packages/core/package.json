@@ -109,19 +109,7 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@12.16.1",
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "26",
-      "onFail": "warn"
-    },
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.16.1",
-      "onFail": "warn"
-    }
-  },
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=18"
   },
