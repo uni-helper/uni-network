@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.2.0](https://github.com/uni-helper/uni-network/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+### Features
+
+* **core:** sync axios fixes, adapt uni-app x and slim config builders ([327cb0e](https://github.com/uni-helper/uni-network/commit/327cb0ed0f6d8d702fa63289df8acb01b386f54d)) - by @ModyQyW
+
 ## [1.1.0](https://github.com/uni-helper/uni-network/compare/v1.0.2...v1.1.0) (2026-11-01)
 
 ### Features
