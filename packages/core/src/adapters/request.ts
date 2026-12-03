@@ -1,6 +1,6 @@
 import statuses from "statuses-es";
 import { settle } from "../core/settle";
-import type { UnConfig, UnData, UnResponse } from "../types";
+import type { UnConfig, UnData, UnProfile, UnResponse, UnTask } from "../types";
 import { buildRequestConfig } from "../utils";
 import { createAdapterError } from "./error";
 import { bindTaskCancel } from "./task";
@@ -20,7 +20,7 @@ export const requestAdapter = <T = UnData, D = UnData>(
 
     const requestConfig = buildRequestConfig(config);
 
-    const holder: { task?: UniApp.RequestTask } = {};
+    const holder: { task?: UnTask } = {};
     // 取消监听要在创建 task 之后才能注册，success/fail 都晚于这里执行
     let done = () => {};
 
@@ -41,7 +41,7 @@ export const requestAdapter = <T = UnData, D = UnData>(
           // @ts-expect-error no types
           errno: res?.errno,
           cookies: res?.cookies,
-          profile: res?.profile,
+          profile: res?.profile as UnProfile | undefined,
           status: res?.statusCode,
           statusText,
           // @ts-expect-error no types
@@ -72,18 +72,16 @@ export const requestAdapter = <T = UnData, D = UnData>(
           task.offHeadersReceived?.(onHeadersReceived);
         }
         if (onChunkReceived) {
-          // @ts-expect-error uni-app types lost
           task.offChunkReceived?.(onChunkReceived);
         }
       },
-    });
+    }) as unknown as UnTask;
     holder.task = task;
 
     if (onHeadersReceived) {
       task.onHeadersReceived?.(onHeadersReceived);
     }
     if (onChunkReceived) {
-      // @ts-expect-error uni-app types lost
       task.onChunkReceived?.(onChunkReceived);
     }
 

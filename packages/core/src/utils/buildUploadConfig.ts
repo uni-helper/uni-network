@@ -8,7 +8,7 @@ import { buildAdapterUrl, pickDefined } from "./buildAdapterConfig";
  */
 export const buildUploadConfig = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
-): UniApp.UploadFileOption =>
+): Parameters<Uni["uploadFile"]>[0] =>
   pickDefined({
     url: buildAdapterUrl(config),
     files: config.files,
@@ -19,4 +19,4 @@ export const buildUploadConfig = <T = UnData, D = UnData>(
     header: config.headers,
     timeout: config.timeout,
     formData: config.formData,
-  }) as unknown as UniApp.UploadFileOption;
+  }) as unknown as Parameters<Uni["uploadFile"]>[0];

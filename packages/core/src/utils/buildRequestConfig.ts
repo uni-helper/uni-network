@@ -8,7 +8,7 @@ import { buildAdapterUrl, pickDefined } from "./buildAdapterConfig";
  */
 export const buildRequestConfig = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
-): UniApp.RequestOptions =>
+): Parameters<Uni["request"]>[0] =>
   pickDefined({
     url: buildAdapterUrl(config),
     data: config.data,
@@ -30,4 +30,4 @@ export const buildRequestConfig = <T = UnData, D = UnData>(
     enableCookie: config.enableCookie,
     cloudCache: config.cloudCache,
     defer: config.defer,
-  }) as unknown as UniApp.RequestOptions;
+  }) as unknown as Parameters<Uni["request"]>[0];

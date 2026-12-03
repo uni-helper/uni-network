@@ -8,10 +8,10 @@ import { buildAdapterUrl, pickDefined } from "./buildAdapterConfig";
  */
 export const buildDownloadConfig = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
-): UniApp.DownloadFileOption =>
+): Parameters<Uni["downloadFile"]>[0] =>
   pickDefined({
     url: buildAdapterUrl(config),
     header: config.headers,
     timeout: config.timeout,
     filePath: config.filePath,
-  }) as unknown as UniApp.DownloadFileOption;
+  }) as unknown as Parameters<Uni["downloadFile"]>[0];

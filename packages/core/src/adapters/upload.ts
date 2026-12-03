@@ -1,6 +1,6 @@
 import statuses from "statuses-es";
 import { settle } from "../core/settle";
-import type { UnConfig, UnData, UnResponse } from "../types";
+import type { UnConfig, UnData, UnResponse, UnTask } from "../types";
 import { buildUploadConfig } from "../utils";
 import { createAdapterError } from "./error";
 import { bindTaskCancel } from "./task";
@@ -25,7 +25,7 @@ export const uploadAdapter = <T = UnData, D = UnData>(config: UnConfig<T, D>) =>
 
     const uploadConfig = buildUploadConfig(config);
 
-    const holder: { task?: UniApp.UploadTask } = {};
+    const holder: { task?: UnTask } = {};
     let done = () => {};
 
     const task = uni.uploadFile({
@@ -76,7 +76,7 @@ export const uploadAdapter = <T = UnData, D = UnData>(config: UnConfig<T, D>) =>
           task.offProgressUpdate?.(onProgressUpdate);
         }
       },
-    });
+    }) as unknown as UnTask;
     holder.task = task;
 
     if (onHeadersReceived) {

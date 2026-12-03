@@ -1,6 +1,6 @@
 import statuses from "statuses-es";
 import { settle } from "../core/settle";
-import type { UnConfig, UnData, UnResponse } from "../types";
+import type { UnConfig, UnData, UnProfile, UnResponse, UnTask } from "../types";
 import { buildDownloadConfig } from "../utils";
 import { createAdapterError } from "./error";
 import { bindTaskCancel } from "./task";
@@ -27,7 +27,7 @@ export const downloadAdapter = <T = UnData, D = UnData>(
 
     const downloadConfig = buildDownloadConfig(config);
 
-    const holder: { task?: UniApp.DownloadTask } = {};
+    const holder: { task?: UnTask } = {};
     let done = () => {};
 
     const task = uni.downloadFile({
@@ -46,8 +46,8 @@ export const downloadAdapter = <T = UnData, D = UnData>(
           // @ts-expect-error no types
           errno: res?.errno,
           tempFilePath: res?.tempFilePath,
-          filePath: res?.filePath,
-          profile: res?.profile,
+          filePath: res?.filePath ?? undefined,
+          profile: res?.profile as UnProfile | undefined,
           status: res?.statusCode,
           statusText,
           // @ts-expect-error no types
@@ -55,7 +55,7 @@ export const downloadAdapter = <T = UnData, D = UnData>(
           config,
           data: {
             tempFilePath: res?.tempFilePath,
-            filePath: res?.filePath,
+            filePath: res?.filePath ?? undefined,
           } as T,
           task,
         };
@@ -83,7 +83,7 @@ export const downloadAdapter = <T = UnData, D = UnData>(
           task.offProgressUpdate?.(onProgressUpdate);
         }
       },
-    });
+    }) as unknown as UnTask;
     holder.task = task;
 
     if (onHeadersReceived) {
