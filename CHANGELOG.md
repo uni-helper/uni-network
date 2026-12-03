@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.0](https://github.com/uni-helper/uni-network/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+### Features
+
+* **core:** 任务类型不再引用 UniApp 命名空间 ([7606669](https://github.com/uni-helper/uni-network/commit/760666931ec290fadc511446ff7cced4e10f09c8)) - by @ModyQyW
+
 ## [1.2.0](https://github.com/uni-helper/uni-network/compare/v1.1.0...v1.2.0) (2026-12-02)
 
 ### Features
