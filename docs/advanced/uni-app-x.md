@@ -50,6 +50,9 @@ uni-app x 的 task 只提供部分方法：
 
 本库在调用这些方法前先判断是否存在。某平台没有的方法直接跳过，不会报错。所以 `onHeadersReceived` 在 `UploadTask` 和 `DownloadTask` 上不生效，`onProgressUpdate` 在 `RequestTask` 上也不生效。
 
+`UnTask` 按这套差异声明，所有方法都是可选的，也不引用 `UniApp` 命名空间——uni-app x 的类型包没有它。
+项目里只装 `@dcloudio/uni-app-x`、不装 `@dcloudio/types` 时，本库的类型同样能用。
+
 ## 示例
 
 ```typescript
