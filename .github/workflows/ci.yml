@@ -49,6 +49,9 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Typecheck uni-app x
+        run: pnpm run typecheck:uni-app-x
+
       - run: pnpm run play:build:mp-weixin
 
       - run: pnpm run play:build:h5
