@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.1](https://github.com/uni-helper/uni-network/compare/v1.3.0...v1.3.1) (2026-12-04)
+
+### Bug Fixes
+
+* **core:** 修复 useUn 的选项、URL 和取消状态 ([085c145](https://github.com/uni-helper/uni-network/commit/085c145f1ebb0279d59a6eeebfe535843333552b)) - by @ModyQyW
+
 ## [1.3.0](https://github.com/uni-helper/uni-network/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 ### Features
