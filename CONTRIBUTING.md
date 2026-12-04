@@ -44,21 +44,20 @@ pnpm install
 
 ## 常用脚本
 
-| 命令                       | 说明                                                    |
-| -------------------------- | ------------------------------------------------------- |
-| `pnpm dev`                 | 以 watch 模式构建 `packages/*`，便于联调                |
-| `pnpm build`               | 构建全部子包                                            |
-| `pnpm test`                | 运行单元测试（Vitest）                                  |
-| `pnpm test:coverage`       | 运行测试并输出覆盖率                                    |
-| `pnpm typecheck`           | TypeScript 类型检查（`tsc --noEmit`）                   |
-| `pnpm typecheck:uni-app-x` | 用 `@dcloudio/uni-app-x` 类型再检查一遍 `packages/core` |
-| `pnpm check`               | 用 Biome 检查并自动修复格式与 lint 问题                 |
-| `pnpm docs:dev`            | 本地启动文档站点                                        |
-| `pnpm docs:build`          | 构建文档站点                                            |
-| `pnpm play:dev:h5`         | 构建 `packages/*` 后，以 H5 模式启动 playground         |
-| `pnpm play:dev:mp-weixin`  | 构建 `packages/*` 后，以微信小程序模式启动 playground   |
+| 命令                      | 说明                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `pnpm dev`                | 以 watch 模式构建 `packages/*`，便于联调              |
+| `pnpm build`              | 构建全部子包                                          |
+| `pnpm test`               | 运行单元测试（Vitest）                                |
+| `pnpm test:coverage`      | 运行测试并输出覆盖率                                  |
+| `pnpm typecheck`          | TypeScript 类型检查（`tsc --noEmit`）                 |
+| `pnpm check`              | 用 Biome 检查并自动修复格式与 lint 问题               |
+| `pnpm docs:dev`           | 本地启动文档站点                                      |
+| `pnpm docs:build`         | 构建文档站点                                          |
+| `pnpm play:dev:h5`        | 构建 `packages/*` 后，以 H5 模式启动 playground       |
+| `pnpm play:dev:mp-weixin` | 构建 `packages/*` 后，以微信小程序模式启动 playground |
 
-提交前请确保 `pnpm build`、`pnpm test`、`pnpm typecheck`、`pnpm typecheck:uni-app-x` 均通过，CI（见下文）会跑 ubuntu/macos/windows × Node 22/24/26 的矩阵，除这几项外还包括 `pnpm check` 和 playground 的 H5 / 微信小程序构建。
+提交前请确保 `pnpm build`、`pnpm test`、`pnpm typecheck` 均通过，CI（见下文）会跑 ubuntu/macos/windows × Node 22/24/26 的矩阵，除这几项外还包括 `pnpm check` 和 playground 的 H5 / 微信小程序构建。
 
 ## 代码风格
 
@@ -113,7 +112,7 @@ docs: 补充拦截器使用示例
 
 1. 基于 `main` 创建特性分支：`feat/xxx`、`fix/xxx`、`docs/xxx`。
 2. 保持改动聚焦，一个 PR 只解决一件事；较大的改动先在 issue 中达成共识。
-3. 确保本地 `pnpm check`、`pnpm test`、`pnpm typecheck`、`pnpm typecheck:uni-app-x`、`pnpm build` 均通过。
+3. 确保本地 `pnpm check`、`pnpm test`、`pnpm typecheck`、`pnpm build` 均通过。
 4. 如改动用户可见行为，同时更新 `docs/` 和 `packages/core/README.md`。
 5. PR 描述写清「改了什么 / 为什么改 / 如何验证」，关联相关 issue（如 `Closes #123`）。
 6. 等待 CI 通过与维护者 review，按反馈在原分支上继续提交。

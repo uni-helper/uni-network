@@ -19,7 +19,6 @@ pnpm dev                   # 以 watch 模式构建 packages/*
 pnpm test                  # vitest run，跑就近放置的 *.test.ts
 pnpm test:coverage         # vitest run --coverage
 pnpm typecheck             # tsc --noEmit
-pnpm typecheck:uni-app-x   # 用 @dcloudio/uni-app-x 类型再检查一遍 packages/core
 pnpm check                 # biome check --write，CI 跑的是同一条命令
 pnpm docs:dev              # VitePress 开发服务器
 pnpm docs:build            # 构建文档站，Netlify / Cloudflare Pages 跑的就是它
@@ -51,8 +50,7 @@ pnpm release               # lerna-lite 按 Conventional Commits 定版本，只
 | `composables.ts`                                                    | `useUn`，用 vue-demi 同时支持 vue2 和 vue3，`@vueuse/core` 是可选依赖                                                                                                 |
 
 测试和源码放在一起（`*.test.ts` 紧挨着对应源码），在仓库根目录跑；vitest 配置只设了 `clearMocks: true`。
-类型契约测试写在 `types/task.test.ts` 一类文件里，同时受两套类型约束：`pnpm typecheck` 用 `@dcloudio/types`（uni-app），
-`pnpm typecheck:uni-app-x` 用 `@dcloudio/uni-app-x`。后者没有 `UniApp` 命名空间，源码和类型测试都不能引用它。
+类型契约测试写在 `types/task.test.ts` 一类文件里，由 `pnpm typecheck` 用 `@dcloudio/types`（uni-app）检查。源码和类型测试不引用 `UniApp` 命名空间。
 
 ## 文档
 

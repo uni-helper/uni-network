@@ -203,9 +203,6 @@ catalogs:
     '@dcloudio/uni-app-plus':
       specifier: 3.0.0-5030420261029002
       version: 3.0.0-5030420261029002
-    '@dcloudio/uni-app-x':
-      specifier: ^0.7.140
-      version: 0.7.140
     '@dcloudio/uni-automator':
       specifier: 3.0.0-5030420261029002
       version: 3.0.0-5030420261029002
@@ -336,9 +333,6 @@ importers:
       '@dcloudio/types':
         specifier: 'catalog:'
         version: 3.4.32
-      '@dcloudio/uni-app-x':
-        specifier: 'catalog:'
-        version: 0.7.140
       '@lerna-lite/cli':
         specifier: 'catalog:'
         version: 5.9.0(@lerna-lite/version@5.9.0(@types/node@26.6.11)(conventional-commits-filter@6.0.1))(@types/node@26.6.11)
@@ -1307,9 +1301,6 @@ packages:
 
   '@dcloudio/uni-app-vue@3.0.0-5030420261029002':
     resolution: {integrity: sha512-d/GSOKR026f0z62I0fFKmp9lS6bNrUKoYXCWaXXWNfix0xW+36WnwA4f4XBivFGLI9XjQaQ+//k14yF/DKiEFA==}
-
-  '@dcloudio/uni-app-x@0.7.140':
-    resolution: {integrity: sha512-Rr53ozEOjJTakKW4XBM0R6jwsXkJZAQU8tVqlSwyzYc7wcFNwAmUTyoiCVjqgG77PJaLnMt32SCwze+/pOsyRA==}
 
   '@dcloudio/uni-app@3.0.0-5030420261029002':
     resolution: {integrity: sha512-rp3VL2snkxW/QoZcnsOhfDbzcWmZ+EYwsrNewOTgfbjt7gzGTbMXU1+d9vgLWqQ/RuHlxxZWqzjs1HQ7ZAyiiQ==}
@@ -6980,8 +6971,6 @@ snapshots:
       - vue
 
   '@dcloudio/uni-app-vue@3.0.0-5030420261029002': {}
-
-  '@dcloudio/uni-app-x@0.7.140': {}
 
   '@dcloudio/uni-app@3.0.0-5030420261029002(@dcloudio/types@3.4.32)(@vueuse/core@12.8.2(typescript@6.0.3))(postcss@8.5.15)(rollup@4.62.2)(supports-color@8.1.1)(vite@5.4.21(@types/node@26.6.11)(terser@5.48.0))(vue@3.4.38(typescript@6.0.3))':
     dependencies:

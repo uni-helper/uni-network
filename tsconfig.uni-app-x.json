@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "types": ["@dcloudio/uni-app-x", "node"],
-    "noEmit": true
-  },
-  "include": ["packages/core/src/**/*.ts"],
-  "exclude": ["**/node_modules/**", "**/dist/**", "**/playground/**"]
-}

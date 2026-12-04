@@ -14,7 +14,6 @@ catalog:
   # Root devDependencies
   "@biomejs/biome": "^2.6.9"
   "@dcloudio/types": "^3.4.32"
-  "@dcloudio/uni-app-x": "^0.7.140"
   # playground dependencies
   "@dcloudio/uni-app": "3.0.0-5030420261029002"
   "@dcloudio/uni-app-plus": "3.0.0-5030420261029002"

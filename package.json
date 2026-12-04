@@ -48,13 +48,11 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "typecheck:uni-app-x": "node scripts/check-uni-app-x.ts",
     "preversion": "pnpm run check"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@dcloudio/types": "catalog:",
-    "@dcloudio/uni-app-x": "catalog:",
     "@lerna-lite/cli": "catalog:",
     "@lerna-lite/version": "catalog:",
     "@types/node": "catalog:",
