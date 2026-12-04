@@ -30,9 +30,9 @@ pnpm add @uni-helper/uni-network
 
 :::
 
-::: tip 关于 uni-app x
+::: tip 关于 uni-app-x
 
-本库支持 uni-app x。任务方法的差异和错误码对照见 [uni-app x 适配](../advanced/uni-app-x.md)。
+本库支持 uni-app-x 的蒸汽模式，不支持 VDOM 模式。任务方法的差异和错误码对照见 [uni-app-x 适配](../advanced/uni-app-x.md)。
 
 :::
 

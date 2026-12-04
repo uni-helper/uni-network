@@ -1,6 +1,6 @@
 # 介绍
 
-`@uni-helper/uni-network` 是一个为 [uni-app](https://uniapp.dcloud.net.cn/) 和 [uni-app x](https://doc.dcloud.net.cn/uni-app-x/) 打造的 [基于 Promise](https://javascript.info/promise-basics) 的 HTTP 客户端。
+`@uni-helper/uni-network` 是一个为 [uni-app](https://uniapp.dcloud.net.cn/) 和 [uni-app-x 蒸汽模式](https://doc.dcloud.net.cn/uni-app-x/) 打造的 [基于 Promise](https://javascript.info/promise-basics) 的 HTTP 客户端。
 
 `@uni-helper/uni-network` 的灵感和大部分代码来自 `axios@0.27.2`。功能包括：
 
@@ -12,4 +12,4 @@
 - [取消请求](../advanced/cancellation.md)
 - [TypeScript 支持](../advanced/typescript-support.md)
 - [组合式函数](../advanced/composition-api.md)
-- [uni-app x 适配](../advanced/uni-app-x.md)
+- [uni-app-x 适配](../advanced/uni-app-x.md)（蒸汽模式）

@@ -13,7 +13,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
-* **core:** sync axios fixes, adapt uni-app x and slim config builders ([327cb0e](https://github.com/uni-helper/uni-network/commit/327cb0ed0f6d8d702fa63289df8acb01b386f54d)) - by @ModyQyW
+* **core:** sync axios fixes, adapt uni-app-x and slim config builders ([327cb0e](https://github.com/uni-helper/uni-network/commit/327cb0ed0f6d8d702fa63289df8acb01b386f54d)) - by @ModyQyW
 
 ## [1.1.0](https://github.com/uni-helper/uni-network/compare/v1.0.2...v1.1.0) (2026-11-01)
 

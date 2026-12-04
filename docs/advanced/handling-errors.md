@@ -79,7 +79,7 @@ un.get("/user/12345").catch((error) => {
 | `code`                 | 场景                                                                                           |
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | `ERR_NETWORK`          | `uni.request` / `uni.uploadFile` / `uni.downloadFile` 的 `fail` 回调，且 `errMsg` 不是下面两种 |
-| `ETIMEDOUT`            | 请求超时。`errMsg` 为 `request:fail timeout`，或 uni-app x 的 `errCode` 为 5                   |
+| `ETIMEDOUT`            | 请求超时。`errMsg` 为 `request:fail timeout`，或 uni-app-x 的 `errCode` 为 5                   |
 | `ERR_CANCELED`         | 主动取消，`errMsg` 为 `request:fail abort`                                                     |
 | `ERR_BAD_REQUEST`      | 状态码 4xx，且 `validateStatus` 返回 `false`                                                   |
 | `ERR_BAD_RESPONSE`     | 其它状态码（5xx 等），且 `validateStatus` 返回 `false`                                         |

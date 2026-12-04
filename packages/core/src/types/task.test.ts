@@ -7,10 +7,10 @@ import type {
   UnTask,
 } from "./index";
 
-/** 锁定 UnTask 的公开契约：不依赖 `UniApp` 命名空间，方法全部可选 */
+/** 锁定 UnTask 的公开契约：方法全部可选，不依赖 `UniApp` 命名空间 */
 describe("types::UnTask", () => {
   it("should accept a task that only exposes abort", () => {
-    // uni-app x 的 UploadTask / DownloadTask 只有 abort 和 onProgressUpdate
+    // uni-app-x 的 UploadTask / DownloadTask 只有 abort 和 onProgressUpdate
     const task: UnTask = { abort: () => {} };
 
     expectTypeOf(task.abort).toEqualTypeOf<(() => void) | undefined>();

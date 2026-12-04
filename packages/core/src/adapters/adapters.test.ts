@@ -115,11 +115,11 @@ describe("adapters::request", () => {
     expect(error.code).toBe(UnError.ETIMEDOUT);
   });
 
-  it("should map the uni-app x errCode 5 to ETIMEDOUT", async () => {
+  it("should map the uni-app-x errCode 5 to ETIMEDOUT", async () => {
     const { calls } = installUni("request");
     const promise = requestAdapter({ url: "https://a.example" });
 
-    // uni-app x 的 App 端把超时报告为 errCode 5 和 time out
+    // uni-app-x 的 App 端把超时报告为 errCode 5 和 time out
     calls[0].fail({ errCode: 5, errMsg: "time out" });
 
     const error = await promise.catch((reason) => reason);

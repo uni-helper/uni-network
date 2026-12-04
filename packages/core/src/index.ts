@@ -3,8 +3,8 @@
  *
  * 导出的 `un` 可以直接调用，也可以用 `un.create()` 建独立实例。
  *
- * 已适配 uni-app x。库只调用 uni.request、uni.uploadFile 和 uni.downloadFile，
- * 不依赖 DOM、Node.js API 或小程序专有接口。
+ * 已适配 uni-app-x 蒸汽模式。库只调用 uni.request、uni.uploadFile 和
+ * uni.downloadFile，不依赖 DOM、Node.js API 或小程序专有接口。
  */
 
 import { version } from "../package.json";

@@ -82,7 +82,7 @@ export default defineConfig({
           },
           { text: "取消请求", link: "/advanced/cancellation" },
           {
-            text: `uni-app x <span class="VPBadge info">v1.2.0+</span>`,
+            text: `uni-app-x <span class="VPBadge info">v1.2.0+</span>`,
             link: "/advanced/uni-app-x",
           },
           { text: "TypeScript 支持", link: "/advanced/typescript-support" },

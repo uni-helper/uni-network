@@ -10,7 +10,7 @@ export interface UnTaskHolder {
 /**
  * 把 cancelToken 和 signal 接到 task 上，返回清理函数。
  *
- * uni-app x 的 task 只提供部分方法，调用前先判断是否存在。
+ * uni-app-x 的 task 只提供部分方法，调用前先判断是否存在。
  *
  * 取消时先用 UnCanceledError reject，再调用 task.abort()。done() 退订监听，
  * 每条退出路径都要调用它，否则 signal 会一直持有回调。
