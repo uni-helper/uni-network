@@ -1,6 +1,23 @@
 import { UnError } from "../core/UnError";
 import type { UnConfig, UnData, UnTask } from "../types";
 
+/** 读取 uni fail 回调的 errMsg 和 errCode。字段缺失或类型不对时返回空对象 */
+const readFailResult = (error: unknown) => {
+  if (typeof error !== "object" || error === null) {
+    return {};
+  }
+  return {
+    errMsg:
+      "errMsg" in error && typeof error.errMsg === "string"
+        ? error.errMsg
+        : undefined,
+    errCode:
+      "errCode" in error && typeof error.errCode === "number"
+        ? error.errCode
+        : undefined,
+  };
+};
+
 /**
  * 把 uni 的 fail 回调转成 UnError。
  *
@@ -8,11 +25,11 @@ import type { UnConfig, UnData, UnTask } from "../types";
  * `time out`，所以 errCode 也要一起判断。其它错误归为 ERR_NETWORK。
  */
 export const createAdapterError = <T = UnData, D = UnData>(
-  error: { errMsg?: string; errCode?: number } | undefined,
+  error: unknown,
   config: UnConfig<T, D>,
   task?: UnTask,
 ) => {
-  const errMsg = error?.errMsg ?? "";
+  const { errMsg = "", errCode } = readFailResult(error);
 
   // request:fail abort、uploadFile:fail abort、downloadFile:fail abort
   if (/^[a-z]+:fail abort\b/i.test(errMsg)) {
@@ -20,7 +37,7 @@ export const createAdapterError = <T = UnData, D = UnData>(
   }
 
   // 超时。uni-app-x 的 App 端用 errCode 5 和 time out
-  if (error?.errCode === 5 || /time\s?out/i.test(errMsg)) {
+  if (errCode === 5 || /time\s?out/i.test(errMsg)) {
     return new UnError(errMsg, UnError.ETIMEDOUT, config, task);
   }
 
