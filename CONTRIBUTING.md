@@ -51,7 +51,8 @@ pnpm install
 | `pnpm test`               | 运行单元测试（Vitest）                                |
 | `pnpm test:coverage`      | 运行测试并输出覆盖率                                  |
 | `pnpm typecheck`          | TypeScript 类型检查（`tsc --noEmit`）                 |
-| `pnpm check`              | 用 Biome 检查并自动修复格式与 lint 问题               |
+| `pnpm check`              | 用 Biome 检查格式与 lint 问题，不修改文件             |
+| `pnpm fix`                | 用 Biome 检查并自动修复格式与 lint 问题               |
 | `pnpm docs:dev`           | 本地启动文档站点                                      |
 | `pnpm docs:build`         | 构建文档站点                                          |
 | `pnpm play:dev:h5`        | 构建 `packages/*` 后，以 H5 模式启动 playground       |

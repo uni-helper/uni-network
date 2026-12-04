@@ -34,7 +34,8 @@
   "type": "module",
   "scripts": {
     "build": "rimraf packages/*/dist --glob && pnpm -r --filter=./packages/* run build && pnpm -r run build-post",
-    "check": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+    "check": "biome check --no-errors-on-unmatched --files-ignore-unknown=true",
+    "fix": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
     "dev": "pnpm -r --filter=./packages/* --parallel run dev",
     "docs:build": "pnpm -C docs run build",
     "docs:dev": "pnpm -C docs run dev",
@@ -61,7 +62,8 @@
     "rimraf": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "vue": "catalog:"
   },
   "packageManager": "pnpm@12.25.1",
   "engines": {

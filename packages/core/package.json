@@ -65,6 +65,7 @@
   "types": "./dist/index.d.mts",
   "typesVersions": {
     "*": {
+      "composables": ["./dist/composables.d.mts"],
       "*": [
         "./dist/*",
         "./dist/index.d.mts",

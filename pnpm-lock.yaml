@@ -360,6 +360,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 3.2.7(@types/node@26.6.11)(jsdom@16.7.0(supports-color@8.1.1))(supports-color@8.1.1)(terser@5.48.0)(yaml@2.9.1)
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.38(typescript@6.0.3)
 
   docs:
     devDependencies:

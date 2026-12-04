@@ -19,7 +19,8 @@ pnpm dev                   # 以 watch 模式构建 packages/*
 pnpm test                  # vitest run，跑就近放置的 *.test.ts
 pnpm test:coverage         # vitest run --coverage
 pnpm typecheck             # tsc --noEmit
-pnpm check                 # biome check --write，CI 跑的是同一条命令
+pnpm check                 # biome check，CI 跑的是同一条命令
+pnpm fix                   # biome check --write，自动修复格式和 lint
 pnpm docs:dev              # VitePress 开发服务器
 pnpm docs:build            # 构建文档站，Netlify / Cloudflare Pages 跑的就是它
 pnpm docs:preview          # 预览构建好的文档站
