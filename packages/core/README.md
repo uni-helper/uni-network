@@ -1028,7 +1028,7 @@ un.get("/user/12345").catch((error) => {
 | `ERR_CANCELED`         | 主动取消，`errMsg` 为 `request:fail abort`                                                     |
 | `ERR_BAD_REQUEST`      | 状态码 4xx，且 `validateStatus` 返回 `false`                                                   |
 | `ERR_BAD_RESPONSE`     | 其它状态码（5xx 等），且 `validateStatus` 返回 `false`                                         |
-| `ERR_INVALID_URL`      | `url` 或 `baseUrl` 写成 `http:foo` 这种缺少 `//` 的形式                                        |
+| `ERR_INVALID_URL`      | `url` 或 `baseUrl` 写成 `http:foo` 这种缺少 `//` 的形式，或没有提供 `url`                      |
 | `ERR_BAD_OPTION_VALUE` | `params` 里有循环引用，序列化前就会报错（新增于 v1.1.0）                                       |
 
 这些值也挂在 `UnError` 上，例如 `UnError.ERR_NETWORK`。`ERR_FR_TOO_MANY_REDIRECTS`、`ERR_BAD_OPTION`、`ERR_DEPRECATED`、`ERR_NOT_SUPPORT`、`ECONNABORTED`、`ECONNREFUSED` 是为对齐 `axios` 保留的常量，本库不会主动抛出。其中 `ECONNREFUSED` 从 v0.24.0 起提供。
@@ -1411,6 +1411,8 @@ interface UseUnOptions<T> {
 }
 ```
 
+只传部分选项时，其余选项取默认值。例如 `{ immediate: false }` 不会关闭 `shallow` 和 `abortPrevious`。
+
 传了 `options` 但没写 `immediate` 时，即使传入 `url` 也不会自动发起请求，需要自动请求就显式写 `immediate: true`。
 
 返回值：
@@ -1437,6 +1439,7 @@ const {
 ```
 
 - `isCanceled` 是 `isAborted` 的别名，`cancel` 是 `abort` 的别名，`finished`、`loading`、`canceled`、`aborted` 也一并返回。
+- `execute` 支持两种写法：传 url 字符串，或传带 `url` 的 config。
 - `execute` 返回一个 Promise，请求结束时 resolve、出错时 reject，所以返回值也可以直接 `await`：
 
 ```typescript

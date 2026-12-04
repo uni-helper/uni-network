@@ -206,8 +206,20 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     (args.length === 2 + argsPlaceholder &&
       !isUnInstance(args[1 + argsPlaceholder])) ||
     args.length === 3 + argsPlaceholder
-  )
-    options = args[args.length - 1] || options;
+  ) {
+    const providedOptions = args[args.length - 1] as
+      | UseUnOptions<T>
+      | undefined;
+    if (providedOptions) {
+      // 只传部分选项时，其余选项保留默认值。
+      // 传了选项但没写 immediate，表示不自动请求
+      options = {
+        ...options,
+        ...providedOptions,
+        immediate: providedOptions.immediate ?? false,
+      };
+    }
+  }
 
   const {
     shallow,
@@ -263,11 +275,17 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     config: UnConfig<T, D> = {},
   ) => {
     error.value = undefined;
+    // config 形式也可以带 url
     const _url =
-      typeof executeUrl === "string" ? executeUrl : (url ?? config.url);
+      typeof executeUrl === "string"
+        ? executeUrl
+        : (executeUrl?.url ?? url ?? config.url);
 
     if (_url === undefined) {
-      error.value = new UnError(UnError.ERR_INVALID_URL);
+      error.value = new UnError(
+        "Invalid URL: url is required",
+        UnError.ERR_INVALID_URL,
+      );
       isFinished.value = true;
       return promise;
     }
@@ -280,26 +298,29 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     executeCounter += 1;
     const currentExecuteCounter = executeCounter;
     isAborted.value = false;
+    // 旧请求的结果晚于新请求返回时，不能写进新请求的状态
+    const isStale = () => currentExecuteCounter !== executeCounter;
 
-    instance(_url, {
+    instance<T, D>(_url, {
       ...defaultConfig,
       ...(typeof executeUrl === "object" ? executeUrl : config),
       cancelToken: cancelToken.token,
     })
-      .then((r: any) => {
-        if (isAborted.value) return;
+      .then((r) => {
+        if (isAborted.value || isStale()) return;
         response.value = r;
-        const result = r?.data;
+        const result = r?.data as T;
         data.value = result;
         onSuccess(result);
       })
-      .catch((error_: any) => {
+      .catch((error_: unknown) => {
+        if (isStale()) return;
         error.value = error_;
         onError(error_);
       })
       .finally(() => {
         options.onFinish?.();
-        if (currentExecuteCounter === executeCounter) loading(false);
+        if (!isStale()) loading(false);
       });
     return promise;
   };

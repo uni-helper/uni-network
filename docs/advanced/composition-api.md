@@ -79,6 +79,8 @@ interface UseUnOptions<T> {
 }
 ```
 
+只传部分选项时，其余选项取默认值。例如 `{ immediate: false }` 不会关闭 `shallow` 和 `abortPrevious`。
+
 传了 `options` 但没写 `immediate` 时，即使传入 `url` 也不会自动发起请求，需要自动请求就显式写 `immediate: true`。
 
 ### 返回值
@@ -105,6 +107,7 @@ const {
 ```
 
 - `isCanceled` 是 `isAborted` 的别名，`cancel` 是 `abort` 的别名，`finished`、`loading`、`canceled`、`aborted` 也一并返回。
+- `execute` 支持两种写法：传 url 字符串，或传带 `url` 的 config。
 - `execute` 返回一个 Promise，请求结束时 resolve、出错时 reject，所以返回值也可以直接 `await`：
 
 ```typescript
