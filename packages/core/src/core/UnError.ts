@@ -67,16 +67,6 @@ export class UnError<T = UnData, D = UnData> extends Error {
     return {
       message: this.message,
       name: this.name,
-      // @ts-expect-error no types
-      description: this.description,
-      // @ts-expect-error no types
-      number: this.number,
-      // @ts-expect-error no types
-      fileName: this.fileName,
-      // @ts-expect-error no types
-      lineNumber: this.lineNumber,
-      // @ts-expect-error no types
-      columnNumber: this.columnNumber,
       stack: this.stack,
       config: this.config,
       code: this.code,
