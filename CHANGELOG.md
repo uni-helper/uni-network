@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.2](https://github.com/uni-helper/uni-network/compare/v1.3.1...v1.3.2) (2026-12-21)
+
+### Bug Fixes
+
+* **adapter:** 处理支付宝小程序的 HTTP 状态错误 ([d339686](https://github.com/uni-helper/uni-network/commit/d339686e51f48b7b3312cc4b5edda8198e4034d4)), references [#71](https://github.com/uni-helper/uni-network/issues/71) - by @ModyQyW
+
 ## [1.3.1](https://github.com/uni-helper/uni-network/compare/v1.3.0...v1.3.1) (2026-12-04)
 
 ### Bug Fixes
