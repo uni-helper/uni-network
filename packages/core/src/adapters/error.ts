@@ -19,7 +19,7 @@ const readFailResult = (error: unknown) => {
 };
 
 /**
- * 把 uni 的 fail 回调转成 UnError。
+ * 把不带 HTTP 响应的 uni fail 回调转成 UnError。
  *
  * 取消和超时按 errMsg 判断。uni-app-x 的 App 端把超时报告为 errCode 5 和
  * `time out`，所以 errCode 也要一起判断。其它错误归为 ERR_NETWORK。

@@ -71,6 +71,36 @@ describe("core::dispatchRequest", () => {
     expect(error.response.duration).toBe(7);
   });
 
+  it("should record duration for an Alipay HTTP status failure", async () => {
+    vi.spyOn(performance, "now")
+      .mockReturnValueOnce(1000)
+      .mockReturnValueOnce(1012);
+
+    let fail: ((error: unknown) => void) | undefined;
+    vi.stubGlobal("uni", {
+      request(options: { fail: (error: unknown) => void }) {
+        fail = options.fail;
+        return { abort() {} };
+      },
+    });
+
+    const promise = dispatchRequest({
+      url: "https://a.example",
+      validateStatus: (status) => status < 400,
+    });
+    fail?.({
+      errMsg: "request:fail http status error",
+      statusCode: 404,
+      data: "missing",
+      header: { "content-type": "application/json" },
+    });
+
+    const error = await promise.catch((reason) => reason);
+    expect(error.code).toBe(UnError.ERR_BAD_REQUEST);
+    expect(error.response.status).toBe(404);
+    expect(error.response.duration).toBe(12);
+  });
+
   it("should not call the adapter when the signal is already aborted", () => {
     const adapter = vi.fn(async () => ({ status: 200, data: "ok" }));
 

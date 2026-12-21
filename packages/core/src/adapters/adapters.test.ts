@@ -136,6 +136,73 @@ describe("adapters::request", () => {
     expect(error.code).toBe(UnError.ERR_NETWORK);
   });
 
+  it("should surface the response on an Alipay HTTP status failure", async () => {
+    const { calls } = installUni("request");
+    const promise = requestAdapter({
+      url: "https://a.example",
+      validateStatus: (status) => status < 400,
+    });
+
+    calls[0].fail({
+      errMsg: "request:fail http status error",
+      statusCode: 404,
+      data: "missing",
+      header: { "content-type": "application/json" },
+    });
+
+    const error = await promise.catch((reason) => reason);
+    expect(error).toBeInstanceOf(UnError);
+    expect(error.code).toBe(UnError.ERR_BAD_REQUEST);
+    expect(error.message).toBe("Request failed with status code 404");
+    expect(error.status).toBe(404);
+    expect(error.response.status).toBe(404);
+    expect(error.response.statusText).toBe("Not Found");
+    expect(error.response.data).toBe("missing");
+    expect(error.response.headers).toEqual({
+      "content-type": "application/json",
+    });
+    expect(error.response.errMsg).toBe("request:fail http status error");
+  });
+
+  it("should resolve an Alipay HTTP status failure accepted by validateStatus", async () => {
+    const { calls } = installUni("request");
+    const promise = requestAdapter({
+      url: "https://a.example",
+      validateStatus: (status) => status < 500,
+    });
+
+    calls[0].fail({
+      errMsg: "request:fail http status error",
+      statusCode: 404,
+      data: "missing",
+      header: { "content-type": "application/json" },
+    });
+
+    const response = await promise;
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe("Not Found");
+    expect(response.data).toBe("missing");
+    expect(response.headers).toEqual({
+      "content-type": "application/json",
+    });
+  });
+
+  it("should not treat an Alipay JSON parse failure as an HTTP response", async () => {
+    const { calls } = installUni("request");
+    const promise = requestAdapter({ url: "https://a.example" });
+
+    calls[0].fail({
+      errMsg: "request:fail JSON parse data error",
+      statusCode: 200,
+      data: "not json",
+      header: {},
+    });
+
+    const error = await promise.catch((reason) => reason);
+    expect(error.code).toBe(UnError.ERR_NETWORK);
+    expect(error.response).toBeUndefined();
+  });
+
   it("should abort the task on signal", async () => {
     const { calls, task } = installUni("request");
     const controller = new AbortController();
