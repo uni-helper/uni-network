@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.3](https://github.com/uni-helper/uni-network/compare/v1.3.2...v1.3.3) (2026-12-28)
+
+### Bug Fixes
+
+* fix imports ([98c1808](https://github.com/uni-helper/uni-network/commit/98c18081549245590f92d538967c1431ea7734b9)) - by @
+
 ## [1.3.2](https://github.com/uni-helper/uni-network/compare/v1.3.1...v1.3.2) (2026-12-21)
 
 ### Bug Fixes
