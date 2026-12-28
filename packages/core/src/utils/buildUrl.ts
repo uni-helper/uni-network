@@ -1,6 +1,4 @@
-// 只取 stringify。整包会带上 parse，parse 依赖 fast-decode-uri-component，
-// uni-app 构建开启 preserveSymlinks 后 pnpm 环境解析不到它
-import stringify from "fast-querystring/lib/stringify";
+import { stringify } from "fast-querystring";
 import type { UnParams, UnParamsSerializer } from "../types";
 import { assertParamsAcyclic } from "./assertParamsAcyclic";
 
@@ -33,7 +31,7 @@ export const buildUrl = (
     ? paramsSerializer(params)
     : Object.prototype.toString.call(params).includes("URLSearchParams")
       ? params.toString()
-      : stringify(params);
+      : stringify(params as Record<string, any>);
 
   if (serializerParams) {
     newUrl += (newUrl.includes("?") ? "&" : "?") + serializerParams;
