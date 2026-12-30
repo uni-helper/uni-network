@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.0](https://github.com/uni-helper/uni-network/compare/v1.3.3...v1.4.0) (2026-12-30)
+
+### Features
+
+* **core:** 对齐 axios 1.22.0 的 HttpStatusCode 521-526 与类型定义 ([1563642](https://github.com/uni-helper/uni-network/commit/156364255ed3e7ba2a514fbf41974ef386041ab4)) - by @ModyQyW
+
+### Bug Fixes
+
+* **adapter:** 修复适配器取消清理顺序与同步结算监听泄漏 ([6a90868](https://github.com/uni-helper/uni-network/commit/6a908687df9bf53eba56b98633c8521e69768e43)) - by @ModyQyW
+* **core:** 修复 UnError 循环序列化、AggregateError 包装与原型防护 ([150970a](https://github.com/uni-helper/uni-network/commit/150970a40d26ff134a4e93562de15d8827c5d490)) - by @ModyQyW
+* **core:** 修复 useUn 缺失 finally、配置合并与重复触发 onFinish ([a32582e](https://github.com/uni-helper/uni-network/commit/a32582ee1b03832b259fe75f759eb9ab0f10af48)) - by @ModyQyW
+* **core:** 修复共享 CancelToken 取消多个请求时漏取消的问题 ([63c18ae](https://github.com/uni-helper/uni-network/commit/63c18ae23fc1f51231751bfe60d48920fb338f5d)) - by @ModyQyW
+* **core:** 修复拦截器、请求分发与 URL 校验边界问题 ([5e6a8e7](https://github.com/uni-helper/uni-network/commit/5e6a8e74f5dedd45592d908f47188febb7d303e4)) - by @ModyQyW
+* **core:** 加强配置合并的循环参数校验、请求头大小写合并与原型防护 ([fac5a6e](https://github.com/uni-helper/uni-network/commit/fac5a6e64c900c90e8be62eca92f24cc0f66dd1b)) - by @ModyQyW
+
 ## [1.3.3](https://github.com/uni-helper/uni-network/compare/v1.3.2...v1.3.3) (2026-12-28)
 
 ### Bug Fixes
