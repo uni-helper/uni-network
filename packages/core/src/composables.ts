@@ -8,7 +8,7 @@ import type {
   UnInstance,
   UnResponse,
 } from "./index";
-import { UnError, un } from "./index";
+import { mergeConfig, UnError, un } from "./index";
 
 /** 返回值结构与 useAxios v14.3.0 一致 */
 
@@ -267,6 +267,7 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     // biome-ignore lint/suspicious/noThenProperty: Expected.
     then: (...args) => waitUntilFinished().then(...args),
     catch: (...args) => waitUntilFinished().catch(...args),
+    finally: (...args) => waitUntilFinished().finally(...args),
   } as Promise<OverallUseUnReturn<T, R, D>>;
 
   let executeCounter = 0;
@@ -279,7 +280,7 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     const _url =
       typeof executeUrl === "string"
         ? executeUrl
-        : (executeUrl?.url ?? url ?? config.url);
+        : (executeUrl?.url ?? url ?? config.url ?? defaultConfig.url);
 
     if (_url === undefined) {
       error.value = new UnError(
@@ -301,9 +302,13 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
     // 旧请求的结果晚于新请求返回时，不能写进新请求的状态
     const isStale = () => currentExecuteCounter !== executeCounter;
 
+    const mergedConfig = mergeConfig<T, D>(
+      defaultConfig,
+      typeof executeUrl === "object" ? executeUrl : config,
+    );
+
     instance<T, D>(_url, {
-      ...defaultConfig,
-      ...(typeof executeUrl === "object" ? executeUrl : config),
+      ...mergedConfig,
       cancelToken: cancelToken.token,
     })
       .then((r) => {
@@ -319,8 +324,10 @@ export function useUn<T = UnData, R = UnResponse<T>, D = UnData>(
         onError(error_);
       })
       .finally(() => {
-        options.onFinish?.();
-        if (!isStale()) loading(false);
+        if (!isStale()) {
+          options.onFinish?.();
+          loading(false);
+        }
       });
     return promise;
   };

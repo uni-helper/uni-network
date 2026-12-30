@@ -167,4 +167,63 @@ describe("composables::useUn", () => {
 
     expect(result.data.value).toEqual({ id: 9 });
   });
+
+  it("should support .finally() on the returned thenable", async () => {
+    const { calls } = installUni();
+    const onFinally = vi.fn();
+    const result = useUn("https://a.example/user", {}, { immediate: true });
+
+    const done = result.finally(onFinally);
+    calls[0].success({ statusCode: 200, data: "ok" });
+    await done;
+
+    expect(onFinally).toHaveBeenCalledTimes(1);
+  });
+
+  it("should fall back to defaultConfig.url when execute is called without url", async () => {
+    const { calls } = installUni();
+    const result = useUn({ url: "https://a.example/from-config" });
+
+    // @ts-expect-error 测试运行时从 defaultConfig.url 回退
+    result.execute();
+    expect(calls[0].url).toBe("https://a.example/from-config");
+
+    calls[0].success({ statusCode: 200, data: "ok" });
+    await result;
+  });
+
+  it("should deep-merge defaultConfig and execute config headers", async () => {
+    const { calls } = installUni();
+    const result = useUn(
+      "https://a.example/user",
+      { headers: { "X-App": "1" } },
+      { immediate: false },
+    );
+
+    result.execute({ headers: { "X-Req": "2" } });
+    expect((calls[0] as any).header).toEqual({ "X-App": "1", "X-Req": "2" });
+
+    calls[0].success({ statusCode: 200, data: "ok" });
+    await result;
+  });
+
+  it("should invoke onFinish only once when a previous request is superseded", async () => {
+    const { calls } = installUni();
+    const onFinish = vi.fn();
+    const result = useUn(
+      "https://a.example/user",
+      {},
+      { immediate: true, onFinish },
+    );
+
+    result.execute();
+    // 等待第一个请求的取消 reject 完成微任务
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onFinish).not.toHaveBeenCalled();
+
+    calls[1].success({ statusCode: 200, data: "ok" });
+    await result;
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
 });
