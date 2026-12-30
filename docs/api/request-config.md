@@ -16,7 +16,7 @@ const config = {
   // 为 false 时，绝对地址的 `url` 也加 `baseUrl` 前缀
   allowAbsoluteUrls: true,
 
-  // 请求头
+  // 请求头。合并配置时忽略键名大小写，请求配置覆盖默认配置
   // 不能设置 Referer
   headers: {
     "content-type": "application/json",
@@ -57,7 +57,8 @@ const config = {
   },
 
   // `validateStatus` 决定状态码是否算成功
-  // 返回 true 时 resolve，返回 false 或 null 时 reject
+  // 返回 true 时 resolve。返回 false 或 null 时 reject
+  // 设为 null 时接受全部状态码
   // 默认只接受 2xx
   validateStatus: function (status) {
     return status >= 200 && status < 300; // 默认值

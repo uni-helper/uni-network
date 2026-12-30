@@ -39,7 +39,7 @@ un.get("/user/12345", {
 
 需要语义化的状态码时，可以使用导出的 `HttpStatusCode`、挂在 `un` 上的状态码，或 [statuses-es](https://github.com/esm-ts/statuses-es)、[http-status-codes](https://github.com/prettymuchbryce/http-status-codes)、[node-http-status](https://github.com/adaltas/node-http-status)。
 
-`HttpStatusCode` 中的 `WebServerReturnsAnUnknownError`（520），以及 413、422 的 RFC 9110 别名从 <Badge text="v1.0.0" type="info" /> 起提供。
+`HttpStatusCode` 提供 Cloudflare 状态码 `520` 到 `526`。`413` 和 `422` 的 RFC 9110 别名从 <Badge text="v1.0.0" type="info" /> 起提供。
 
 ```typescript
 import { un, HttpStatusCode } from "@uni-helper/uni-network";
@@ -52,7 +52,7 @@ un.get("/user/12345", {
 });
 ```
 
-使用 `toJSON` 获取更多 HTTP 错误信息。
+调用 `toJSON` 可以序列化错误信息。`toJSON` 会移除 `config` 中的循环引用，并把 `Set` 转为数组。
 
 ```typescript
 un.get("/user/12345").catch((error) => {

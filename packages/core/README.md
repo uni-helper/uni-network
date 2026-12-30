@@ -401,7 +401,7 @@ instance.request({
 - `un.post(url[, data[, config]])`
 - `un.put(url[, data[, config]])`
 - `un.patch(url[, data[, config]])`
-- `un.getUri(config)`
+- `un.getUri([config])`
 
 ### 请求配置
 
@@ -421,7 +421,7 @@ const config = {
   // 为 false 时，绝对地址的 `url` 也加 `baseUrl` 前缀
   allowAbsoluteUrls: true,
 
-  // 请求头
+  // 请求头。合并配置时忽略键名大小写，请求配置覆盖默认配置
   // 不能设置 Referer
   headers: {
     "content-type": "application/json",
@@ -462,7 +462,8 @@ const config = {
   },
 
   // `validateStatus` 决定状态码是否算成功
-  // 返回 true 时 resolve，返回 false 或 null 时 reject
+  // 返回 true 时 resolve。返回 false 或 null 时 reject
+  // 设为 null 时接受全部状态码
   // 默认只接受 2xx
   validateStatus: function (status) {
     return status >= 200 && status < 300; // 默认值
@@ -984,7 +985,7 @@ un.get("/user/12345", {
 
 需要语义化的状态码时，可以使用导出的 `HttpStatusCode`、挂在 `un` 上的状态码，或 [statuses-es](https://github.com/esm-ts/statuses-es)、[http-status-codes](https://github.com/prettymuchbryce/http-status-codes)、[node-http-status](https://github.com/adaltas/node-http-status)。
 
-`HttpStatusCode` 中的 `WebServerReturnsAnUnknownError`（520），以及 413、422 的 RFC 9110 别名从 v1.0.0 起提供。
+`HttpStatusCode` 提供 Cloudflare 状态码 `520` 到 `526`。`413` 和 `422` 的 RFC 9110 别名从 v1.0.0 起提供。
 
 ```typescript
 import { un, HttpStatusCode } from "@uni-helper/uni-network";
@@ -997,7 +998,7 @@ un.get("/user/12345", {
 });
 ```
 
-使用 `toJSON` 获取更多 HTTP 错误信息。
+调用 `toJSON` 可以序列化错误信息。`toJSON` 会移除 `config` 中的循环引用，并把 `Set` 转为数组。
 
 ```typescript
 un.get("/user/12345").catch((error) => {
@@ -1442,7 +1443,8 @@ const {
 
 - `isCanceled` 是 `isAborted` 的别名，`cancel` 是 `abort` 的别名，`finished`、`loading`、`canceled`、`aborted` 也一并返回。
 - `execute` 支持两种写法：传 url 字符串，或传带 `url` 的 config。
-- `execute` 返回一个 Promise，请求结束时 resolve、出错时 reject，所以返回值也可以直接 `await`：
+- `useUn` 和 `execute` 返回的对象支持 `then`、`catch` 和 `finally`。请求结束时 resolve，出错时 reject，可以直接 `await`。
+- `execute` 用 `mergeConfig` 合并默认配置和单次调用配置。新请求中止旧请求时，`onFinish` 只在新请求结束后调用一次。
 
 ```typescript
 // 第二个参数是请求配置，选项要放在第三个参数

@@ -108,7 +108,8 @@ const {
 
 - `isCanceled` 是 `isAborted` 的别名，`cancel` 是 `abort` 的别名，`finished`、`loading`、`canceled`、`aborted` 也一并返回。
 - `execute` 支持两种写法：传 url 字符串，或传带 `url` 的 config。
-- `execute` 返回一个 Promise，请求结束时 resolve、出错时 reject，所以返回值也可以直接 `await`：
+- `useUn` 和 `execute` 返回的对象支持 `then`、`catch` 和 `finally`。请求结束时 resolve，出错时 reject，可以直接 `await`。
+- `execute` 用 `mergeConfig` 合并默认配置和单次调用配置。新请求中止旧请求时，`onFinish` 只在新请求结束后调用一次。
 
 ```typescript
 // 第二个参数是请求配置，选项要放在第三个参数
