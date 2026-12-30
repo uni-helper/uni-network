@@ -1,3 +1,5 @@
+import { defineSafeProperty } from "../utils/safeObject";
+
 /**
  * 拼接被包装错误的堆栈。
  *
@@ -41,7 +43,7 @@ export const appendCauseStack = (target: Error, source?: Error) => {
 
     const causeStack = CAUSED_BY_SEPARATOR + sourceStack;
     target.stack = targetStack + causeStack;
-    Object.defineProperty(target, $causeStack, { value: causeStack });
+    defineSafeProperty(target, $causeStack, { value: causeStack });
   } catch (_) {
     // 忽略自定义 stack hook 或只读 stack 导致的失败
   }

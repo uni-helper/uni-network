@@ -142,3 +142,39 @@ it("should not treat a stack without the appended section as a cause section", (
   const rewritten = `UnError: inner${CAUSED_BY_SEPARATOR}something else`;
   expect(getCauseStackIndex(error, rewritten)).toBe(-1);
 });
+
+it("should serialize circular config, Set, and DAG references safely in toJSON", () => {
+  const shared = { ok: true };
+  const data: any = { a: shared, b: shared, tags: new Set(["x", "y"]) };
+  data.self = data;
+  const error = new UnError("boom", UnError.ERR_NETWORK, {
+    url: "/foo",
+    data,
+  });
+
+  const parsed = JSON.parse(JSON.stringify(error));
+  expect(parsed.config.url).toBe("/foo");
+  expect(parsed.config.data.a).toEqual({ ok: true });
+  expect(parsed.config.data.b).toEqual({ ok: true });
+  expect(parsed.config.data.tags).toEqual(["x", "y"]);
+  expect(parsed.config.data.self).toBeUndefined();
+});
+
+it("should synthesize message from AggregateError errors in UnError.from", () => {
+  const agg = new AggregateError([new Error("e1"), new Error("e2")], "");
+  const error = UnError.from(agg);
+
+  expect(error.message).toBe("e1; e2");
+});
+
+it("should not fail constructing UnError when Object.prototype.get is polluted", () => {
+  (Object.prototype as any).get = () => "bad";
+  let error: UnError;
+  try {
+    error = UnError.from(new Error("inner"));
+  } finally {
+    delete (Object.prototype as any).get;
+  }
+  expect(error.message).toBe("inner");
+  expect(error.cause).toBeInstanceOf(Error);
+});

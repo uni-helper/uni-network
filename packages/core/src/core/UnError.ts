@@ -1,5 +1,34 @@
 import type { UnConfig, UnData, UnResponse, UnTask } from "../types";
+import { defineSafeProperty, toJSONObject } from "../utils/safeObject";
 import { appendCauseStack } from "./causeStack";
+
+const stringifySafely = (value: unknown): string => {
+  try {
+    return String(value);
+  } catch {
+    return "";
+  }
+};
+
+const aggregateErrorMessage = (error: { errors: unknown[]; name?: string }) => {
+  const message = error.errors
+    .map((entry) => {
+      try {
+        return entry &&
+          typeof entry === "object" &&
+          "message" in entry &&
+          entry.message
+          ? stringifySafely(entry.message)
+          : stringifySafely(entry);
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean)
+    .join("; ");
+
+  return message || error.name || "AggregateError";
+};
 
 /**
  * 请求错误类。
@@ -52,9 +81,10 @@ export class UnError<T = UnData, D = UnData> extends Error {
 
     this.isUnError = true;
 
-    // cause 设为不可枚举。cause 可能指回错误自身，可枚举时 JSON.stringify 会失败
+    // cause 设为不可枚举，防止循环引用导致 JSON.stringify 失败。
+    // 使用 null 原型描述符，防止 Object.prototype.get 污染导致构造抛错。
     // https://github.com/axios/axios/pull/10913
-    Object.defineProperty(this, "cause", {
+    defineSafeProperty(this, "cause", {
       value: undefined,
       enumerable: false,
       writable: true,
@@ -63,12 +93,13 @@ export class UnError<T = UnData, D = UnData> extends Error {
   }
 
   toJSON() {
-    // 序列化结果保留 message、stack、config、code 和 status
+    // 序列化结果保留 message、stack、config、code 和 status。
+    // toJSONObject 会移除 config 中的循环引用，并把 Set 转为数组。
     return {
       message: this.message,
       name: this.name,
       stack: this.stack,
-      config: this.config,
+      config: toJSONObject(this.config),
       code: this.code,
       status: this.status,
     } as {
@@ -95,8 +126,18 @@ export class UnError<T = UnData, D = UnData> extends Error {
     response?: UnResponse<TT, DD>,
     customProps?: Record<string, any>,
   ) {
+    // AggregateError 的 message 通常为空，错误详情位于 errors 数组中。
+    let message = error?.message;
+    if (
+      !message &&
+      error &&
+      Array.isArray((error as any).errors) &&
+      (error as any).errors.length > 0
+    ) {
+      message = aggregateErrorMessage(error as Error & { errors: unknown[] });
+    }
     const unError = new UnError(
-      error?.message,
+      message,
       // @ts-expect-error no types
       code || error?.code,
       config,
