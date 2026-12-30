@@ -1,8 +1,22 @@
 import { UnError } from "../core/UnError";
 import type { UnParams } from "../types";
+import { hasOwn, isUnsafeKey } from "./safeObject";
 
 const isPlainObject = (value: any) =>
   Object.prototype.toString.call(value) === "[object Object]";
+
+const ownEnumerableKeys = (value: object): PropertyKey[] => {
+  const keys: PropertyKey[] = Object.keys(value);
+  if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) {
+    for (const key of Object.getOwnPropertySymbols(value)) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (descriptor?.enumerable) {
+        keys.push(key);
+      }
+    }
+  }
+  return keys;
+};
 
 /**
  * 检查 params 是否有循环引用。有就抛 ERR_BAD_OPTION_VALUE。
@@ -50,8 +64,16 @@ export const assertParamsAcyclic = (params?: UnParams) => {
     active.add(value);
     pending.push({ value, done: true });
 
-    for (const key of Object.keys(value)) {
-      pending.push({ value: value[key] });
+    for (const key of ownEnumerableKeys(value)) {
+      if (isUnsafeKey(key)) {
+        // 保留键可能存在于数组元素等未过滤字段中。只读取数据属性，不触发访问器。
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (descriptor && hasOwn(descriptor, "value")) {
+          pending.push({ value: descriptor.value });
+        }
+      } else {
+        pending.push({ value: value[key] });
+      }
     }
   }
 };

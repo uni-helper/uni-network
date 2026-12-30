@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { UnError } from "../core/UnError";
 import { mergeConfig } from "./mergeConfig";
 
 describe("utils::mergeConfig", () => {
@@ -94,5 +95,79 @@ describe("utils::mergeConfig", () => {
   it("should accept missing configs", () => {
     expect(mergeConfig<any, any>(undefined, undefined)).toEqual({});
     expect(mergeConfig<any, any>({ url: "/foo" })).toEqual({ url: "/foo" });
+  });
+
+  it("should reject circular params with ERR_BAD_OPTION_VALUE", () => {
+    const params: any = { foo: {} };
+    params.foo.self = params.foo;
+
+    let thrown: any;
+    try {
+      mergeConfig<any, any>({}, { params });
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(UnError);
+    expect(thrown.code).toBe(UnError.ERR_BAD_OPTION_VALUE);
+  });
+
+  it("should accept shared non-circular (DAG) params", () => {
+    const shared = { bar: "baz" };
+    const merged = mergeConfig<any, any>(
+      {},
+      { params: { first: shared, second: shared } },
+    );
+
+    expect(merged.params).toEqual({
+      first: { bar: "baz" },
+      second: { bar: "baz" },
+    });
+  });
+
+  it("should merge headers case-insensitively", () => {
+    const merged = mergeConfig<any, any>(
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer old",
+        },
+      },
+      {
+        headers: {
+          "content-type": "text/plain",
+          authorization: "Bearer new",
+        },
+      },
+    );
+
+    expect(Object.keys(merged.headers)).toHaveLength(2);
+    expect(merged.headers["Content-Type"]).toBe("text/plain");
+    expect(merged.headers.Authorization).toBe("Bearer new");
+    expect(merged.headers["content-type"]).toBeUndefined();
+    expect(merged.headers.authorization).toBeUndefined();
+  });
+
+  it("should ignore and not mutate polluted Object.prototype fields", () => {
+    const pollutedHeaders = { injected: "yes" };
+    (Object.prototype as any).headers = pollutedHeaders;
+    (Object.prototype as any).baseUrl = "https://evil.example";
+
+    try {
+      const merged = mergeConfig<any, any>(
+        {},
+        { url: "/foo", headers: { "X-Custom": "1" } },
+      );
+
+      expect(merged.baseUrl).toBeUndefined();
+      expect(merged.headers).toEqual({ "X-Custom": "1" });
+      expect(pollutedHeaders).toEqual({ injected: "yes" });
+      expect(Object.hasOwn(merged, "url")).toBe(true);
+      // biome-ignore lint/suspicious/noPrototypeBuiltins: 验证 null 原型对象上补挂的 hasOwnProperty 兼容槽
+      expect(merged.hasOwnProperty("url")).toBe(true);
+    } finally {
+      delete (Object.prototype as any).headers;
+      delete (Object.prototype as any).baseUrl;
+    }
   });
 });
