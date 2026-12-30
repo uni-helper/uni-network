@@ -53,10 +53,12 @@ export class UnCancelToken<T = UnData, D = UnData> {
     });
 
     this.promise.then((cancel) => {
-      for (const listener of this.listeners) {
+      // 先保存快照并清空列表。监听调用 unsubscribe() 时不会跳过后续请求。
+      const listeners = this.listeners;
+      this.listeners = [];
+      for (const listener of listeners) {
         listener(cancel);
       }
-      this.listeners = [];
     });
 
     // 重写 promise.then。每次 then 注册一个新订阅，

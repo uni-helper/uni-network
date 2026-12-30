@@ -92,4 +92,34 @@ describe("core:UnCancelToken", () => {
       expect(source.token.reason?.message).toBe("Operation has been canceled.");
     });
   });
+
+  describe("subscribe", () => {
+    it("should invoke every listener even when listeners unsubscribe during cancel", () => {
+      const source = UnCancelToken.source();
+      const called: number[] = [];
+
+      const listener1 = () => {
+        called.push(1);
+        source.token.unsubscribe(listener1);
+      };
+      const listener2 = () => {
+        called.push(2);
+        source.token.unsubscribe(listener2);
+      };
+      const listener3 = () => {
+        called.push(3);
+        source.token.unsubscribe(listener3);
+      };
+
+      source.token.subscribe(listener1);
+      source.token.subscribe(listener2);
+      source.token.subscribe(listener3);
+
+      source.cancel("stop all");
+
+      return source.token.promise.then(() => {
+        expect(called).toEqual([1, 2, 3]);
+      });
+    });
+  });
 });
