@@ -19,9 +19,11 @@ export const bindTaskCancel = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
   holder: UnTaskHolder,
   reject: (reason?: unknown) => void,
+  onCleanup?: () => void,
 ) => {
   const { cancelToken, signal } = config;
 
+  let canceled = false;
   let onCanceled: UnCancelTokenListener | undefined;
 
   const done = () => {
@@ -30,10 +32,14 @@ export const bindTaskCancel = <T = UnData, D = UnData>(
   };
 
   const abort = (cancel?: unknown) => {
-    const { task } = holder;
-    if (!task) {
+    if (canceled) {
       return;
     }
+    canceled = true;
+
+    const { task } = holder;
+    holder.task = undefined;
+
     // signal 触发时 cancel 是 Event，要用 UnCanceledError 包一层；
     // cancelToken 直接把 UnCanceledError 传进来。signal 已 aborted 时没有参数
     const isEvent =
@@ -43,14 +49,19 @@ export const bindTaskCancel = <T = UnData, D = UnData>(
         ? new UnCanceledError(undefined, config, task)
         : cancel,
     );
-    task.abort?.();
-    holder.task = undefined;
+    // 先退订取消监听并移除 task 回调，再调用 task.abort()。
+    // 这样 task.abort() 抛错或同步触发 fail 时不会泄漏监听。
     done();
+    onCleanup?.();
+    task?.abort?.();
   };
 
   if (cancelToken || signal) {
     onCanceled = abort;
     cancelToken?.subscribe(abort);
+    if (canceled) {
+      return done;
+    }
     signal?.aborted ? abort() : signal?.addEventListener?.("abort", abort);
   }
 

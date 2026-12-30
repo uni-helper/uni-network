@@ -88,18 +88,32 @@ export const createAdapter = <T = UnData, D = UnData>(
 ) =>
   new Promise<UnResponse<T, D>>((resolve, reject) => {
     const holder: UnTaskHolder = {};
-    let done = () => {};
+    let settled = false;
     let cleanListeners: (() => void) | undefined;
+    let unbindCancel: (() => void) | undefined;
+
+    const detachListeners = () => {
+      const listeners = cleanListeners;
+      cleanListeners = undefined;
+      listeners?.();
+    };
+
+    const cleanup = () => {
+      detachListeners();
+      const unbind = unbindCancel;
+      unbindCancel = undefined;
+      unbind?.();
+    };
 
     const finish = (response: UnResponse<T, D>) => {
       settle<T, D, UnResponse<T, D>>(
         (val) => {
           resolve(val);
-          done();
+          cleanup();
         },
         (err) => {
           reject(err);
-          done();
+          cleanup();
         },
         response,
       );
@@ -107,21 +121,46 @@ export const createAdapter = <T = UnData, D = UnData>(
 
     const task = send({
       success: (res) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
         finish(buildResponse(res, holder.task));
       },
       fail: (err) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
         if (isHttpStatusFail(err)) {
           finish(buildResponse(err, holder.task));
           return;
         }
         reject(createAdapterError(err, config, holder.task));
-        done();
+        cleanup();
       },
       complete: () => {
-        cleanListeners?.();
+        detachListeners();
       },
     });
+    // send() 返回前已同步结算时，跳过监听注册和取消订阅。
+    if (settled) {
+      return;
+    }
     holder.task = task;
-    cleanListeners = listen?.(task);
-    done = bindTaskCancel(config, holder, reject);
+    if (task) {
+      cleanListeners = listen?.(task);
+    }
+    unbindCancel = bindTaskCancel(
+      config,
+      holder,
+      (err) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        reject(err);
+      },
+      cleanup,
+    );
   });

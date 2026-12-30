@@ -296,6 +296,127 @@ describe("adapters::request", () => {
 
     expect(task.listenerCount).toBe(0);
   });
+
+  it("should abort all concurrent requests sharing one cancel token", async () => {
+    const tasks = [createTask(), createTask(), createTask()];
+    let index = 0;
+    vi.stubGlobal("uni", {
+      request: vi.fn(() => tasks[index++]),
+      uploadFile: vi.fn(),
+      downloadFile: vi.fn(),
+    });
+
+    const source = UnCancelToken.source();
+    const promises = [
+      requestAdapter({ url: "https://a.example/1", cancelToken: source.token }),
+      requestAdapter({ url: "https://a.example/2", cancelToken: source.token }),
+      requestAdapter({ url: "https://a.example/3", cancelToken: source.token }),
+    ];
+
+    source.cancel("batch cancel");
+    const results = await Promise.all(
+      promises.map((p) => p.catch((reason) => reason)),
+    );
+
+    expect(tasks.map((t) => t.aborted)).toEqual([true, true, true]);
+    for (const err of results) {
+      expect(err).toBeInstanceOf(UnError);
+      expect(err.code).toBe(UnError.ERR_CANCELED);
+      expect(err.message).toBe("batch cancel");
+    }
+  });
+
+  it("should not leak signal listener when cancelToken is already canceled", async () => {
+    installUni("request");
+    const source = UnCancelToken.source();
+    source.cancel("already canceled");
+    const controller = new AbortController();
+    const add = vi.spyOn(controller.signal, "addEventListener");
+
+    const error = await requestAdapter({
+      url: "https://a.example",
+      cancelToken: source.token,
+      signal: controller.signal,
+    }).catch((reason) => reason);
+
+    expect(error.code).toBe(UnError.ERR_CANCELED);
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it("should detach listeners on cancel even when complete never fires or abort throws", async () => {
+    const { task } = installUni("request");
+    task.abort = () => {
+      throw new Error("abort boom");
+    };
+    let triggerAbort: (() => void) | undefined;
+    const remove = vi.fn();
+    const signal = {
+      aborted: false,
+      addEventListener: (_event: string, listener: () => void) => {
+        triggerAbort = listener;
+      },
+      removeEventListener: remove,
+    };
+    const onHeadersReceived = vi.fn();
+
+    const promise = requestAdapter({
+      url: "https://a.example",
+      signal,
+      onHeadersReceived,
+    });
+
+    expect(task.listenerCount).toBe(1);
+    expect(() => triggerAbort?.()).toThrow("abort boom");
+    const error = await promise.catch((reason) => reason);
+
+    expect(error.code).toBe(UnError.ERR_CANCELED);
+    expect(task.listenerCount).toBe(0);
+    expect(remove).toHaveBeenCalled();
+  });
+
+  it("should not leak listeners or subscriptions when send fails synchronously", async () => {
+    const task = createTask();
+    vi.stubGlobal("uni", {
+      request: vi.fn((options: any) => {
+        options.fail({ errMsg: "request:fail network error" });
+        return task;
+      }),
+      uploadFile: vi.fn(),
+      downloadFile: vi.fn(),
+    });
+    const controller = new AbortController();
+    const add = vi.spyOn(controller.signal, "addEventListener");
+    const onHeadersReceived = vi.fn();
+
+    const error = await requestAdapter({
+      url: "https://a.example",
+      signal: controller.signal,
+      onHeadersReceived,
+    }).catch((reason) => reason);
+
+    expect(error.code).toBe(UnError.ERR_NETWORK);
+    expect(task.listenerCount).toBe(0);
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it("should still reject on cancel when uni.request returns undefined", async () => {
+    vi.stubGlobal("uni", {
+      request: vi.fn(() => undefined),
+      uploadFile: vi.fn(),
+      downloadFile: vi.fn(),
+    });
+    const controller = new AbortController();
+
+    const promise = requestAdapter({
+      url: "https://a.example",
+      signal: controller.signal,
+      onHeadersReceived: vi.fn(),
+    });
+
+    controller.abort();
+    const error = await promise.catch((reason) => reason);
+    expect(error.code).toBe(UnError.ERR_CANCELED);
+  });
 });
 
 describe("adapters::upload", () => {
