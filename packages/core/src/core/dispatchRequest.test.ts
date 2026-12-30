@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { requestAdapter } from "../adapters";
 import { dispatchRequest } from "./dispatchRequest";
 import { UnCanceledError } from "./UnCanceledError";
 import { UnError } from "./UnError";
@@ -103,14 +104,21 @@ describe("core::dispatchRequest", () => {
 
   it("should not call the adapter when the signal is already aborted", () => {
     const adapter = vi.fn(async () => ({ status: 200, data: "ok" }));
+    const config = {
+      url: "/foo",
+      signal: { aborted: true },
+      adapter,
+    } as any;
 
-    expect(() =>
-      dispatchRequest({
-        url: "/foo",
-        signal: { aborted: true },
-        adapter,
-      } as any),
-    ).toThrow(UnCanceledError);
+    let thrown: any;
+    try {
+      dispatchRequest(config);
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(UnCanceledError);
+    expect(thrown.config.url).toBe("/foo");
     expect(adapter).not.toHaveBeenCalled();
   });
 
@@ -118,6 +126,15 @@ describe("core::dispatchRequest", () => {
     expect(() =>
       dispatchRequest({ url: "/foo", adapter: "fetch" } as any),
     ).toThrow("Unknown adapter 'fetch'");
+  });
+
+  it("should reject Object.prototype keys as unknown adapters", () => {
+    expect(() =>
+      dispatchRequest({ url: "/foo", adapter: "toString" } as any),
+    ).toThrow("Unknown adapter 'toString'");
+    expect(() =>
+      dispatchRequest({ url: "/foo", adapter: "constructor" } as any),
+    ).toThrow("Unknown adapter 'constructor'");
   });
 
   it("should reject a built-in request without url", () => {
@@ -130,6 +147,29 @@ describe("core::dispatchRequest", () => {
     })();
 
     expect(error?.code).toBe(UnError.ERR_INVALID_URL);
+  });
+
+  it("should reject built-in requestAdapter passed by reference without url", () => {
+    const error = (() => {
+      try {
+        dispatchRequest({ adapter: requestAdapter } as any);
+      } catch (error) {
+        return error as UnError;
+      }
+    })();
+
+    expect(error?.code).toBe(UnError.ERR_INVALID_URL);
+  });
+
+  it("should isolate polluted Object.prototype fields from plain config objects", () => {
+    (Object.prototype as any).baseUrl = "https://evil.example";
+    (Object.prototype as any).adapter = "fetch";
+    try {
+      expect(() => dispatchRequest({} as any)).toThrow(/Invalid URL/);
+    } finally {
+      delete (Object.prototype as any).baseUrl;
+      delete (Object.prototype as any).adapter;
+    }
   });
 
   it("should send a request with baseUrl and no url", () => {

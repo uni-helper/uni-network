@@ -1,8 +1,9 @@
+import { isBuiltinAdapter } from "../adapters";
 import type { UnConfig, UnData, UnResponse } from "../types";
 import { buildFullPath, buildUrl, mergeConfig } from "../utils";
 import { assertRequestUrl } from "./assertRequestUrl";
 import { getCauseStackIndex } from "./causeStack";
-import { dispatchRequest } from "./dispatchRequest";
+import { dispatchRequest, resolveAdapter } from "./dispatchRequest";
 import {
   UnInterceptorManager,
   type UnInterceptorManagerHandlerFulfilled,
@@ -57,6 +58,7 @@ export class Un<T = UnData, D = UnData> {
     const requestInterceptorChain: (
       | UnInterceptorManagerHandlerFulfilled<UnConfig<T, D>>
       | UnInterceptorManagerHandlerRejected
+      | null
       | undefined
     )[] = [];
     let synchronousRequestInterceptors = true;
@@ -79,6 +81,7 @@ export class Un<T = UnData, D = UnData> {
     const responseInterceptorChain: (
       | UnInterceptorManagerHandlerFulfilled<UnResponse<T, D>>
       | UnInterceptorManagerHandlerRejected
+      | null
       | undefined
     )[] = [];
     this.interceptors.response.each((interceptor) => {
@@ -98,6 +101,7 @@ export class Un<T = UnData, D = UnData> {
         | UnInterceptorManagerHandlerFulfilled<UnConfig<T, D>>
         | UnInterceptorManagerHandlerRejected
         | UnInterceptorManagerHandlerFulfilled<UnResponse<T, D>>
+        | null
         | undefined
       )[] = [dispatchRequest.bind(this), undefined];
       chain.unshift(...requestInterceptorChain);
@@ -116,41 +120,45 @@ export class Un<T = UnData, D = UnData> {
     len = requestInterceptorChain.length;
 
     let newConfig = mergedConfig;
-    let recoveredPromise: Promise<any> | undefined;
 
     i = 0;
 
     while (i < len) {
-      const onFulfilled = requestInterceptorChain[
-        i++
-      ] as UnInterceptorManagerHandlerFulfilled<UnConfig<T, D>>;
-      const onRejected = requestInterceptorChain[
-        i++
-      ] as UnInterceptorManagerHandlerRejected;
+      const onFulfilled = requestInterceptorChain[i++] as
+        | UnInterceptorManagerHandlerFulfilled<UnConfig<T, D>>
+        | null
+        | undefined;
+      const onRejected = requestInterceptorChain[i++] as
+        | UnInterceptorManagerHandlerRejected
+        | null
+        | undefined;
       try {
-        newConfig = onFulfilled(newConfig);
+        newConfig =
+          typeof onFulfilled === "function"
+            ? onFulfilled(newConfig)
+            : newConfig;
       } catch (error) {
-        // 同步拦截器抛错后，只有配对的失败处理函数成功返回时才继续发请求
+        // 同步请求拦截器抛错后，只有配对的失败处理函数成功返回时才继续发请求。
+        // 无论是否恢复，请求都继续经过响应拦截器链。
         // https://github.com/axios/axios/pull/11071
         if (typeof onRejected !== "function") {
-          return Promise.reject(error);
+          promise = Promise.reject(error);
+          break;
         }
-        recoveredPromise = Promise.resolve().then(() =>
-          onRejected.call(this, error),
-        );
+        promise = Promise.resolve()
+          .then(() => onRejected.call(this, error))
+          .then((resolvedConfig) =>
+            dispatchRequest.call(this, resolvedConfig ?? newConfig),
+          );
         break;
       }
     }
 
-    if (recoveredPromise) {
-      promise = recoveredPromise.then((resolvedConfig) =>
-        dispatchRequest.call(this, resolvedConfig),
-      );
-    } else {
+    if (!promise) {
       try {
         promise = dispatchRequest.call(this, newConfig);
       } catch (error) {
-        return Promise.reject(error);
+        promise = Promise.reject(error);
       }
     }
 
@@ -205,10 +213,11 @@ export class Un<T = UnData, D = UnData> {
               firstNewlineIndex === -1
                 ? -1
                 : stack.indexOf("\n", firstNewlineIndex + 1);
-            // 去掉堆栈开头两行，只保留调用点，避免堆栈越来越长
-            const stackWithoutTwoTopLines =
+            // 去掉堆栈前两行后用于去重。堆栈不足两行时保留完整堆栈。
+            // https://github.com/axios/axios/pull/11132
+            const duplicateCheckSuffix =
               secondNewlineIndex === -1
-                ? ""
+                ? stack
                 : stack.slice(secondNewlineIndex + 1);
             // UnError.from 可能已把被包装错误的 stack 加到末尾。
             // 调用点堆栈要插在它前面，否则只读 stack 的监控会把根因当作调用位置
@@ -220,7 +229,7 @@ export class Un<T = UnData, D = UnData> {
                 : currentStack.slice(0, causeIndex);
             const causeSection =
               causeIndex === -1 ? "" : currentStack.slice(causeIndex);
-            if (!stackHead.endsWith(stackWithoutTwoTopLines)) {
+            if (!stackHead.endsWith(duplicateCheckSuffix)) {
               error.stack = `${stackHead}\n${stack}${causeSection}`;
             }
           }
@@ -352,11 +361,14 @@ export class Un<T = UnData, D = UnData> {
   }
 
   /** 合并默认配置后生成完整请求地址（含 baseUrl 和 params），不发请求 */
-  getUri(config: UnConfig<T, D>) {
+  getUri(config?: UnConfig<T, D>) {
     const mergedConfig = mergeConfig(this.defaults, config);
     // 和真正发请求时一样校验地址，避免返回一个请求也发不出去的地址
-    if (typeof mergedConfig.adapter !== "function") {
-      assertRequestUrl(mergedConfig);
+    const url = mergedConfig.url;
+    if ((url === null || url === undefined) && !mergedConfig.baseUrl) {
+      if (isBuiltinAdapter(resolveAdapter(mergedConfig))) {
+        assertRequestUrl(mergedConfig);
+      }
     }
     const fullPath = buildFullPath(
       mergedConfig?.baseUrl ?? "",

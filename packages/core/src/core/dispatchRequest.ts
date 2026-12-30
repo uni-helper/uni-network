@@ -1,5 +1,6 @@
-import { adapters, requestAdapter } from "../adapters";
+import { adapters, isBuiltinAdapter } from "../adapters";
 import type { UnAdapter, UnConfig, UnData } from "../types";
+import { hasOwn, toSafeFlatObject } from "../utils/safeObject";
 import { assertRequestUrl } from "./assertRequestUrl";
 import { isUnCancel } from "./isUnCancel";
 import { UnCanceledError } from "./UnCanceledError";
@@ -14,7 +15,7 @@ const throwIfCancellationRequested = <T = UnData, D = UnData>(
   }
 
   if (config.signal?.aborted) {
-    throw new UnCanceledError();
+    throw new UnCanceledError(undefined, config);
   }
 };
 
@@ -27,6 +28,27 @@ const elapsedSince = (now: () => number, start: number) =>
   Math.max(0, Math.round(now() - start));
 
 /**
+ * 解析请求使用的适配器。
+ *
+ * 未传 `adapter` 时返回内置 `request` 适配器。字符串名称只匹配 `adapters` 的自有属性。
+ */
+export const resolveAdapter = <T = UnData, D = UnData>(
+  config: UnConfig<T, D>,
+): UnAdapter<T, D> => {
+  if (typeof config.adapter === "string") {
+    // 只查自有属性。防止 "toString" 或 "constructor" 命中原型方法。
+    if (!hasOwn(adapters, config.adapter)) {
+      throw new UnError(`Unknown adapter '${config.adapter}'`);
+    }
+    return adapters[config.adapter as keyof typeof adapters];
+  }
+  if (typeof config.adapter === "function") {
+    return config.adapter;
+  }
+  return adapters.request;
+};
+
+/**
  * 拦截器链的最后一环：选好适配器真正发请求。
  *
  * 请求前和响应后都会再检查一次取消状态；如果是请求期间被取消，
@@ -35,24 +57,17 @@ const elapsedSince = (now: () => number, start: number) =>
  * 成功响应和带响应的失败都会写上 duration，用来评估适配器本身的耗时。
  */
 export const dispatchRequest = <T = UnData, D = UnData>(
-  config: UnConfig<T, D>,
+  _config: UnConfig<T, D>,
 ) => {
+  // 扁平化拦截器返回的对象。防止 Object.prototype 污染影响请求配置。
+  const config = toSafeFlatObject(_config);
+
   throwIfCancellationRequested(config);
 
-  let adapter: UnAdapter<T, D> = requestAdapter<T, D>;
-  if (typeof config.adapter === "string") {
-    // 适配器名写错时直接报错，不要静默退回 request 适配器
-    const namedAdapter = adapters[config.adapter as keyof typeof adapters];
-    if (!namedAdapter) {
-      throw new UnError(`Unknown adapter '${config.adapter}'`);
-    }
-    adapter = namedAdapter;
-  } else if (typeof config.adapter === "function") {
-    adapter = config.adapter;
-  }
+  const adapter = resolveAdapter(config);
 
-  // 只用内置适配器时需要地址；自定义适配器自己决定发到哪里
-  if (adapter !== config.adapter) {
+  // 内置适配器需要请求地址。自定义适配器自行决定目标地址。
+  if (isBuiltinAdapter(adapter)) {
     assertRequestUrl(config);
   }
 

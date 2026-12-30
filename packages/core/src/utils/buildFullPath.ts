@@ -3,6 +3,8 @@ import type { UnConfig, UnData } from "../types";
 import { combineUrls } from "./combineUrls";
 import { isAbsoluteUrl } from "./isAbsoluteUrl";
 
+// 错误消息中的脱敏占位符，与 axios 保持一致。
+const REDACTED = "[REDACTED ****]";
 // 协议后缺少 //，例如 "http:foo"，视为非法 URL
 const malformedHttpProtocol = /^https?:(?!\/\/)/i;
 // 制表符和换行会让协议检查失效，检查前先去除
@@ -25,20 +27,52 @@ function normalizeURLForProtocolCheck(url: string) {
   );
 }
 
+function redactFragment(fragment: string) {
+  if (!fragment) {
+    return fragment;
+  }
+  return fragment.replace(
+    /(^|&)([^=&]*=)?[^&]+/g,
+    (_match, separator: string, parameterName = "") =>
+      `${separator}${parameterName}${REDACTED}`,
+  );
+}
+
+/** 对出错 URL 中的凭据、查询参数值和 fragment 脱敏后，再写入错误消息。 */
+function redactSensitiveURLParts(url: string) {
+  const redactedURL = url.replace(
+    /^(https?:\/{0,2})[^/?#]*@/i,
+    `$1${REDACTED}@`,
+  );
+  const fragmentIndex = redactedURL.indexOf("#");
+  const urlWithoutFragment =
+    fragmentIndex === -1 ? redactedURL : redactedURL.slice(0, fragmentIndex);
+  const redactedURLWithoutFragment = urlWithoutFragment.replace(
+    /([?&][^=&#]*=)[^&#]*/g,
+    `$1${REDACTED}`,
+  );
+
+  if (fragmentIndex === -1) {
+    return redactedURLWithoutFragment;
+  }
+
+  return `${redactedURLWithoutFragment}#${redactFragment(redactedURL.slice(fragmentIndex + 1))}`;
+}
+
 /** 检查 URL 是否缺少 "//"，缺少时抛 ERR_INVALID_URL */
 function assertValidHttpProtocolURL<T = UnData, D = UnData>(
   url: string,
   config: UnConfig<T, D>,
 ) {
-  if (
-    typeof url === "string" &&
-    malformedHttpProtocol.test(normalizeURLForProtocolCheck(url))
-  ) {
-    throw new UnError(
-      'Invalid URL: missing "//" after protocol',
-      UnError.ERR_INVALID_URL,
-      config,
-    );
+  if (typeof url === "string") {
+    const normalizedURL = normalizeURLForProtocolCheck(url);
+    if (malformedHttpProtocol.test(normalizedURL)) {
+      throw new UnError(
+        `Invalid URL ${JSON.stringify(redactSensitiveURLParts(normalizedURL))}: missing "//" after protocol`,
+        UnError.ERR_INVALID_URL,
+        config,
+      );
+    }
   }
 }
 

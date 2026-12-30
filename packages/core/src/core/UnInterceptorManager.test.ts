@@ -90,4 +90,64 @@ describe("core::UnInterceptorManager options", () => {
 
     expect((manager as any).handlers[0].synchronous).toBe(true);
   });
+
+  it("should work without Object.hasOwn on ES2017 runtimes", () => {
+    const originalHasOwn = Object.hasOwn;
+    Object.defineProperty(Object, "hasOwn", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    (Object.prototype as any).synchronous = true;
+    try {
+      const manager = new UnInterceptorManager<string>();
+      const runWhen = () => true;
+      manager.use((value) => value, undefined, { runWhen });
+
+      const handler = (manager as any).handlers[0];
+      expect(handler.synchronous).toBe(false);
+      expect(handler.runWhen).toBe(runWhen);
+    } finally {
+      delete (Object.prototype as any).synchronous;
+      Object.defineProperty(Object, "hasOwn", {
+        value: originalHasOwn,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+
+  it("should defer trimming when eject is called inside each", () => {
+    const manager = new UnInterceptorManager<string>();
+    const first = manager.use((value) => value);
+    const second = manager.use((value) => value);
+    const third = manager.use((value) => value);
+    const seen: unknown[] = [];
+
+    manager.each((handler) => {
+      seen.push(handler);
+      if (seen.length === 1) {
+        manager.eject(third);
+        manager.eject(second);
+        // 遍历期间不裁剪，避免修改正在迭代的数组长度
+        expect((manager as any).handlers).toHaveLength(3);
+      }
+    });
+
+    expect(seen).toHaveLength(1);
+    expect((manager as any).handlers).toHaveLength(1);
+    manager.eject(first);
+    expect((manager as any).handlers).toHaveLength(0);
+  });
+
+  it("should accept null fulfilled and rejected handlers", () => {
+    const manager = new UnInterceptorManager<string>();
+    const rejected = (error: unknown) => error;
+    const id = manager.use(null, rejected);
+
+    const handler = (manager as any).handlers[0];
+    expect(handler.id).toBe(id);
+    expect(handler.fulfilled).toBeNull();
+    expect(handler.rejected).toBe(rejected);
+  });
 });

@@ -1,4 +1,5 @@
 import type { UnConfig, UnData } from "../types";
+import { getSafeProp } from "../utils/safeObject";
 import { UnError } from "./UnError";
 
 /**
@@ -11,13 +12,13 @@ import { UnError } from "./UnError";
 export const assertRequestUrl = <T = UnData, D = UnData>(
   config: UnConfig<T, D>,
 ) => {
-  const url = config?.url;
+  const url = getSafeProp(config, "url");
 
   if (url !== null && url !== undefined) {
     return;
   }
 
-  if (config?.baseUrl) {
+  if (getSafeProp(config, "baseUrl")) {
     return;
   }
 

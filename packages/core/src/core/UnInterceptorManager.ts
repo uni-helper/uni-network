@@ -1,4 +1,5 @@
 import type { UnConfig, UnData } from "../types";
+import { getSafeProp } from "../utils/safeObject";
 
 export interface UnInterceptorOptions<T = UnData, D = UnData> {
   synchronous?: boolean;
@@ -13,8 +14,8 @@ export type UnInterceptorManagerHandlerRejected = (error: any) => any;
 
 export interface UnInterceptorManagerHandler<V, T = V, D = UnData>
   extends UnInterceptorOptions<T, D> {
-  fulfilled?: UnInterceptorManagerHandlerFulfilled<V>;
-  rejected?: UnInterceptorManagerHandlerRejected;
+  fulfilled?: UnInterceptorManagerHandlerFulfilled<V> | null;
+  rejected?: UnInterceptorManagerHandlerRejected | null;
 }
 
 /**
@@ -36,33 +37,30 @@ const normalizeHandlerId = (id: number | string) => {
   return id;
 };
 
-/**
- * 读取选项。
- *
- * 只接受选项对象自身或类/模板上的属性。只从 Object.prototype 继承的
- * 同名属性不算，所以原型被污染也不会改变拦截器行为。
- */
-const readOption = (options: object | undefined, key: string) => {
-  let current: any = options;
-  while (current != null && current !== Object.prototype) {
-    if (Object.hasOwn(current, key)) {
-      return current[key];
-    }
-    current = Object.getPrototypeOf(current);
-  }
-  return undefined;
-};
 export class UnInterceptorManager<V, T = V, D = UnData> {
   private handlers: (
     | (UnInterceptorManagerHandler<V, T, D> & { id: number })
     | null
   )[] = [];
   private nextId = 0;
+  private iterationDepth = 0;
+
+  private trimHandlers() {
+    // 删除末尾连续的空位，控制数组长度。
+    // 保留中间的空位，保持现有拦截器的顺序。
+    // https://github.com/axios/axios/pull/11087
+    while (
+      this.handlers.length > 0 &&
+      this.handlers[this.handlers.length - 1] === null
+    ) {
+      this.handlers.pop();
+    }
+  }
 
   /** 注册拦截器，返回用于 eject 的 id */
   use(
-    fulfilled?: UnInterceptorManagerHandlerFulfilled<V>,
-    rejected?: UnInterceptorManagerHandlerRejected,
+    fulfilled?: UnInterceptorManagerHandlerFulfilled<V> | null,
+    rejected?: UnInterceptorManagerHandlerRejected | null,
     options?: UnInterceptorOptions<T, D>,
   ) {
     const id = this.nextId;
@@ -72,8 +70,8 @@ export class UnInterceptorManager<V, T = V, D = UnData> {
       fulfilled,
       rejected,
       // 只认对象自身或类/模板上的选项。Object.prototype 上被污染的同名属性不算
-      synchronous: readOption(options, "synchronous") ?? false,
-      runWhen: readOption(options, "runWhen"),
+      synchronous: getSafeProp(options, "synchronous") ?? false,
+      runWhen: getSafeProp(options, "runWhen"),
     });
     return id;
   }
@@ -87,14 +85,9 @@ export class UnInterceptorManager<V, T = V, D = UnData> {
     if (index !== -1) {
       this.handlers[index] = null;
     }
-    // 删除末尾连续的空位，避免数组无限增长。
-    // 中间的空位保留，已有拦截器的执行顺序不变
-    // https://github.com/axios/axios/pull/11087
-    while (
-      this.handlers.length > 0 &&
-      this.handlers[this.handlers.length - 1] === null
-    ) {
-      this.handlers.pop();
+    // 遍历期间延迟裁剪，避免修改正在遍历的数组。
+    if (this.iterationDepth === 0) {
+      this.trimHandlers();
     }
   }
 
@@ -105,9 +98,17 @@ export class UnInterceptorManager<V, T = V, D = UnData> {
 
   /** 遍历所有有效拦截器（跳过已 eject 的空位） */
   each(fn: (handler: UnInterceptorManagerHandler<V, T, D>) => any) {
-    for (const handler of this.handlers) {
-      if (handler && fn) {
-        fn(handler);
+    this.iterationDepth += 1;
+    try {
+      for (const handler of this.handlers) {
+        if (handler && fn) {
+          fn(handler);
+        }
+      }
+    } finally {
+      this.iterationDepth -= 1;
+      if (this.iterationDepth === 0) {
+        this.trimHandlers();
       }
     }
   }

@@ -12,6 +12,12 @@ export const adapters = {
   upload: uploadAdapter,
 };
 
+/** 按函数引用判断适配器是否为内置适配器。 */
+export const isBuiltinAdapter = (adapter: unknown): boolean =>
+  adapter === requestAdapter ||
+  adapter === uploadAdapter ||
+  adapter === downloadAdapter;
+
 export * from "./download";
 export * from "./request";
 export * from "./upload";

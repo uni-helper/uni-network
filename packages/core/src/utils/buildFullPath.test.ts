@@ -45,12 +45,24 @@ describe("utils::buildFullPath", () => {
     expect(buildFullPath("/api", "/users", true, {})).toBe("/api/users");
   });
 
-  it("should reject a protocol without //", () => {
+  it("should reject a protocol without // and redact sensitive URL parts", () => {
     expect(() => buildFullPath("", "http:foo", true, {})).toThrowError(UnError);
     try {
-      buildFullPath("https://api.github.com", "https:foo/bar", true, {});
+      buildFullPath(
+        "https://api.github.com",
+        "https:user:pass@foo/bar?token=secret&flag#access_token=abc",
+        true,
+        {},
+      );
     } catch (error) {
-      expect((error as UnError).code).toBe(UnError.ERR_INVALID_URL);
+      const unError = error as UnError;
+      expect(unError.code).toBe(UnError.ERR_INVALID_URL);
+      expect(unError.message).toContain("[REDACTED ****]");
+      expect(unError.message).not.toContain("pass");
+      expect(unError.message).not.toContain("secret");
+      expect(unError.message).not.toContain("abc");
+      expect(unError.message).toContain("token=");
+      expect(unError.message).toContain("access_token=");
     }
   });
 
