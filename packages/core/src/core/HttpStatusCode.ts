@@ -107,6 +107,7 @@ export const HttpStatusCode = {
   PreconditionFailed: 412,
   412: "PreconditionFailed",
 
+  /** @deprecated 改用 `ContentTooLarge`。 */
   PayloadTooLarge: 413,
   // RFC 9110 的新叫法，旧名字保留，老代码不受影响
   // https://github.com/axios/axios/pull/11082
@@ -131,6 +132,7 @@ export const HttpStatusCode = {
   MisdirectedRequest: 421,
   421: "MisdirectedRequest",
 
+  /** @deprecated 改用 `UnprocessableContent`。 */
   UnprocessableEntity: 422,
   // RFC 9110 的新叫法，旧名字保留，老代码不受影响
   // https://github.com/axios/axios/pull/11082
@@ -198,4 +200,22 @@ export const HttpStatusCode = {
   // https://github.com/axios/axios/pull/11067
   WebServerReturnsAnUnknownError: 520,
   520: "WebServerReturnsAnUnknownError",
+
+  WebServerIsDown: 521,
+  521: "WebServerIsDown",
+
+  ConnectionTimedOut: 522,
+  522: "ConnectionTimedOut",
+
+  OriginIsUnreachable: 523,
+  523: "OriginIsUnreachable",
+
+  TimeoutOccurred: 524,
+  524: "TimeoutOccurred",
+
+  SslHandshakeFailed: 525,
+  525: "SslHandshakeFailed",
+
+  InvalidSslCertificate: 526,
+  526: "InvalidSslCertificate",
 } as const;

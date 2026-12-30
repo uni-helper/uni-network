@@ -34,7 +34,7 @@ export interface UnConfig<T = UnData, D = UnData> {
    * 为 `false` 时，绝对地址的 `url` 也加 `baseUrl` 前缀。
    */
   allowAbsoluteUrls?: boolean;
-  /** 请求头。不能设置 Referer */
+  /** 请求头。不能设置 Referer。合并配置时忽略键名大小写。 */
   headers?: UnHeaders;
   /** 随请求发送的查询参数 */
   params?: UnParams;
@@ -85,6 +85,7 @@ export interface UnConfig<T = UnData, D = UnData> {
    * 决定状态码是否算成功
    *
    * 返回 `true` 时 resolve，返回 `false` 或 `null` 时 reject。
+   * 设为 `null` 时接受全部状态码。
    * 默认为 `(status) => status >= 200 && status < 300`。
    */
   validateStatus?: UnValidateStatus;

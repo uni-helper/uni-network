@@ -28,7 +28,7 @@ export type UnParams = Record<string, any>;
 
 export type UnParamsSerializer = (params?: UnParams) => string;
 
-export type UnValidateStatus = (status: number) => boolean | null;
+export type UnValidateStatus = ((status: number) => boolean | null) | null;
 
 export interface UnGenericAbortSignal {
   readonly aborted: boolean;

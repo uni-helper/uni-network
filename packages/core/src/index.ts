@@ -48,7 +48,7 @@ export interface UnStatic<T = UnData, D = UnData> extends UnInstance<T, D> {
   UnError: typeof UnError;
   isUnError: <T = any, D = any>(value: any) => value is UnError<T, D>;
 
-  all: (values: Array<T | Promise<T>>) => Promise<T[]>;
+  all: <TT>(values: Array<TT | Promise<TT>>) => Promise<TT[]>;
 
   mergeConfig: typeof mergeConfig;
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { version } from "../package.json";
 import { create, un } from ".";
 import {
@@ -80,5 +80,27 @@ describe("index", () => {
   it("should expose create as a named export", () => {
     expect(create).toBeInstanceOf(Function);
     expect(create).toBe(un.create);
+  });
+  it("should expose Cloudflare 521-526 entries in HttpStatusCode", () => {
+    expect(HttpStatusCode.WebServerIsDown).toBe(521);
+    expect(HttpStatusCode[521]).toBe("WebServerIsDown");
+    expect(HttpStatusCode.ConnectionTimedOut).toBe(522);
+    expect(HttpStatusCode[522]).toBe("ConnectionTimedOut");
+    expect(HttpStatusCode.OriginIsUnreachable).toBe(523);
+    expect(HttpStatusCode[523]).toBe("OriginIsUnreachable");
+    expect(HttpStatusCode.TimeoutOccurred).toBe(524);
+    expect(HttpStatusCode[524]).toBe("TimeoutOccurred");
+    expect(HttpStatusCode.SslHandshakeFailed).toBe(525);
+    expect(HttpStatusCode[525]).toBe("SslHandshakeFailed");
+    expect(HttpStatusCode.InvalidSslCertificate).toBe(526);
+    expect(HttpStatusCode[526]).toBe("InvalidSslCertificate");
+  });
+  it("should type un.all generically and allow validateStatus: null", () => {
+    const _all = () => un.all([un.get<{ id: number }>("/a")]);
+    expectTypeOf(_all).returns.resolves.toMatchTypeOf<
+      Array<{ data?: { id: number } }>
+    >();
+    const _nullValidate = () => un.get("/a", { validateStatus: null });
+    expectTypeOf(_nullValidate).toBeFunction();
   });
 });
